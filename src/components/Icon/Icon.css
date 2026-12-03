@@ -7,3 +7,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Залитые иконки (Present): без обводки, заливка цветом текста */
+.Icon-fill {
+  fill: currentColor;
+  stroke: none;
+}

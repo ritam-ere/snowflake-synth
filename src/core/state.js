@@ -9,6 +9,12 @@ import {
   normalizeParam
 } from './effects.js'
 import { canChain, isChained } from './chains.js'
+import {
+  pickTypes,
+  seededRandom,
+  shuffleSound,
+  shuffleVoices
+} from './surprise.js'
 import { TEMPO, clampTempo } from './tempo.js'
 import { VOICES, VOICE_IDS, normalizeVoiceSetting } from './voices.js'
 
@@ -319,6 +325,18 @@ function nudgeTempo(state, by) {
   return setTempo(state, state.tempo + by)
 }
 
+// Surprise Me (задача 4.1, core/surprise.js): новые ручки и связи для
+// всех карточек, новые инструменты и громкость голосов; на пустое поле
+// сначала ложатся 3–4 эффекта. seed —
+// число-зерно случайности: один seed — один и тот же сюрприз
+function surprise(state, seed) {
+  if (typeof seed !== 'number' || !Number.isFinite(seed)) return state
+  const random = seededRandom(seed)
+  const filled =
+    nodeCount(state) === 0 ? addNodes(state, pickTypes(random)) : state
+  return shuffleVoices(shuffleSound(filled, random), random)
+}
+
 // Reset All: на поле не остаётся ни одного эффекта — чистый звук.
 // Голоса и их настройки не меняются; новые ноды снова ложатся
 // с первой колонки. Режим Edit после сброса выключается
@@ -390,6 +408,8 @@ export function reducer(state, action) {
       return setTempo(state, action.bpm)
     case 'NUDGE_TEMPO':
       return nudgeTempo(state, action.by)
+    case 'SURPRISE':
+      return surprise(state, action.seed)
     default:
       return state
   }
