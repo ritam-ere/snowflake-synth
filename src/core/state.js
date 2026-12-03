@@ -410,6 +410,13 @@ export function reducer(state, action) {
       return nudgeTempo(state, action.by)
     case 'SURPRISE':
       return surprise(state, action.seed)
+    case 'SET_MANY':
+      // Несколько изменений handleChange одним действием — ход ручек
+      // после Surprise Me (задача 4.2, core/glide.js)
+      return (action.changes || []).reduce(
+        (next, { property, value }) => change(next, property, value),
+        state
+      )
     default:
       return state
   }

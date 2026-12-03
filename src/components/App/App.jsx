@@ -7,12 +7,13 @@ import { createInitialState, reducer } from '../../core/state.js'
 import { VOICE_IDS } from '../../core/voices.js'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
 import useLinkDrag from '../LinkLayer/useLinkDrag.js'
-import NodeSpace, { newSeed } from '../NodeSpace/NodeSpace.jsx'
+import NodeSpace from '../NodeSpace/NodeSpace.jsx'
 import SamplerTab from '../SamplerTab/SamplerTab.jsx'
 import SnowflakePanel from '../SnowflakePanel/SnowflakePanel.jsx'
 import StartOverlay from '../StartOverlay/StartOverlay.jsx'
 import VoiceTab from '../VoiceTab/VoiceTab.jsx'
 import { loadPanelOpen, savePanelOpen } from './storage.js'
+import useSurprise from './useSurprise.js'
 
 // Корневой компонент: экран Starter из макета.
 // Состояние проекта живёт здесь, в редьюсере ядра; компоненты получают
@@ -34,6 +35,11 @@ export default function App() {
   if (!engine.current) engine.current = createEngine()
   const latest = useRef(state)
   latest.current = state
+
+  // Surprise Me с плавным ходом ручек; клавиша R берёт свежую функцию
+  const { surprise, release } = useSurprise(dispatch, latest)
+  const surpriseRef = useRef(surprise)
+  surpriseRef.current = surprise
   const [audio, setAudio] = useState('idle')
 
   useEffect(() => {
@@ -86,7 +92,7 @@ export default function App() {
       } else if (event.code === 'KeyR') {
         // Surprise Me (задача 4.1): по физической клавише, и в русской
         // раскладке тоже
-        dispatch({ type: 'SURPRISE', seed: newSeed() })
+        surpriseRef.current()
       } else if (editing && event.key === 'Escape') {
         dispatch({ type: 'SET_EDITING', on: false })
       } else if (
@@ -203,7 +209,10 @@ export default function App() {
       )
     : []
 
+  // Пользователь крутит ручку сам — если она едет после сюрприза, ход
+  // этой ручки останавливается
   function handleChange(property, value) {
+    release(property)
     dispatch({ type: 'CHANGE', property, value })
   }
 
@@ -241,6 +250,7 @@ export default function App() {
           beats={engine.current.beats}
           dispatch={dispatch}
           handleChange={handleChange}
+          handleSurprise={surprise}
         />
       </div>
       <LinkLayer chains={voiceChains} drag={drag} voice={state.ui.openVoice} />
