@@ -185,6 +185,7 @@ export default function App() {
         <NodeSpace
           state={state}
           drag={drag}
+          beats={engine.current.beats}
           dispatch={dispatch}
           handleChange={handleChange}
         />
