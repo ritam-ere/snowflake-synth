@@ -61,3 +61,11 @@ export function matLayout(
     snapY: y.extra
   }
 }
+
+// Колонок карточек на поле (задача 5.3): колонка — 5 клеток, между
+// колонками и у левого края — по клетке, справа хватает остатка.
+// От одной до шести
+export const CARD_CELLS = 5
+export function columnsFor(cols) {
+  return Math.min(6, Math.max(1, Math.floor(cols / (CARD_CELLS + 1))))
+}

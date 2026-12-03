@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { CELL, LAYOUT, LINE, matLayout, snap } from './matLayout.js'
+import { CELL, LAYOUT, LINE, columnsFor, matLayout, snap } from './matLayout.js'
 
 describe('Поле — целое число клеток', () => {
   test('размер поля = клетки × размер клетки + толщина линии', () => {
@@ -54,5 +54,29 @@ describe('Поле — целое число клеток', () => {
       extra: 0
     })
     expect(snap(CELL * 10 + LINE + CELL - 1).extra).toBe(CELL - 1)
+  })
+})
+
+describe('Сколько колонок карточек помещается', () => {
+  test('1280: с раскрытой панелью 4, со свёрнутой 5', () => {
+    expect(columnsFor(matLayout(1280, 832, true).cols)).toBe(4)
+    expect(columnsFor(matLayout(1280, 832, false).cols)).toBe(5)
+  })
+
+  test('1024 с раскрытой панелью — 3', () => {
+    expect(columnsFor(matLayout(1024, 768, true).cols)).toBe(3)
+  })
+
+  test('колонки помещаются в поле с отступом слева', () => {
+    for (let w = 1024; w <= 2560; w += 37) {
+      const { cols } = matLayout(w, 900, true)
+      const n = columnsFor(cols)
+      expect(1 + n * 5 + (n - 1)).toBeLessThanOrEqual(cols)
+    }
+  })
+
+  test('не больше шести и не меньше одной', () => {
+    expect(columnsFor(200)).toBe(6)
+    expect(columnsFor(2)).toBe(1)
   })
 })

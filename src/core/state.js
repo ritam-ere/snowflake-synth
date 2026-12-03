@@ -21,7 +21,10 @@ import { VOICES, VOICE_IDS, normalizeVoiceSetting } from './voices.js'
 export const MAX_NODES = 12
 export const COLUMNS_PANEL_OPEN = 4
 export const COLUMNS_PANEL_CLOSED = 5
-export const COLUMN_GAP = 16
+// Между карточками в колонке — одна клетка коврика (задача 5.3)
+export const COLUMN_GAP = 1
+// Сколько колонок бывает: от одной до шести (по ширине окна)
+export const MAX_COLUMNS = 6
 
 // ---------- Создание ----------
 
@@ -104,9 +107,9 @@ export function nextColumnIndex(state) {
   return state.layout.cursor % state.layout.columns.length
 }
 
-// Высота колонки по высотам нод из макета и отступам между ними
+// Высота колонки в клетках коврика: карточки и клетка между ними
 export function columnHeight(state, column) {
-  const heights = column.map((id) => EFFECTS[state.nodes[id].type].height)
+  const heights = column.map((id) => EFFECTS[state.nodes[id].type].cells)
   const gaps = Math.max(0, column.length - 1) * COLUMN_GAP
   return heights.reduce((sum, h) => sum + h, 0) + gaps
 }
@@ -219,6 +222,43 @@ function setVoice(state, voice, key, value) {
   }
 }
 
+// Карточки из лишних колонок по одной уходят в конец самой короткой
+// из оставшихся (при равенстве — в левую)
+function mergeInto(state, columns, extra) {
+  extra.forEach((id) => {
+    let shortest = 0
+    columns.forEach((column, i) => {
+      if (
+        columnHeight(state, column) < columnHeight(state, columns[shortest])
+      ) {
+        shortest = i
+      }
+    })
+    columns[shortest].push(id)
+  })
+  return columns
+}
+
+// Число колонок по ширине поля (задача 5.3): узкое окно — меньше
+// колонок, карточки из лишних уходят в самые короткие; широкое — новые
+// колонки появляются пустыми
+function setColumnCount(state, count) {
+  if (typeof count !== 'number' || !Number.isFinite(count)) return state
+  const target = Math.min(MAX_COLUMNS, Math.max(1, Math.round(count)))
+  const { layout } = state
+  if (layout.columns.length === target) return state
+
+  let columns = layout.columns.map((c) => [...c])
+  if (columns.length < target) {
+    while (columns.length < target) columns.push([])
+  } else {
+    const extra = columns.slice(target).flat()
+    columns = mergeInto(state, columns.slice(0, target), extra)
+  }
+
+  return { ...state, layout: { ...layout, columns } }
+}
+
 // Сворачивание панели: 4 → 5 колонок, пятая появляется пустой.
 // Разворачивание: 5 → 4, ноды из пятой колонки по одной уходят
 // в конец самой короткой колонки (при равенстве — в левую)
@@ -232,19 +272,7 @@ function setPanel(state, open) {
     while (columns.length < COLUMNS_PANEL_CLOSED) columns.push([])
   } else {
     const extra = columns.slice(COLUMNS_PANEL_OPEN).flat()
-    columns = columns.slice(0, COLUMNS_PANEL_OPEN)
-
-    extra.forEach((id) => {
-      let shortest = 0
-      columns.forEach((column, i) => {
-        if (
-          columnHeight(state, column) < columnHeight(state, columns[shortest])
-        ) {
-          shortest = i
-        }
-      })
-      columns[shortest].push(id)
-    })
+    columns = mergeInto(state, columns.slice(0, COLUMNS_PANEL_OPEN), extra)
   }
 
   return {
@@ -390,6 +418,8 @@ export function reducer(state, action) {
       return setVoice(state, action.voice, action.key, action.value)
     case 'SET_PANEL':
       return setPanel(state, action.open)
+    case 'SET_COLUMN_COUNT':
+      return setColumnCount(state, action.count)
     case 'OPEN_VOICE':
       return openVoice(state, action.voice)
     case 'CHANGE':

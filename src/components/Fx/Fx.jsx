@@ -61,7 +61,7 @@ export default function Fx({
     <article
       className={classes.join(' ')}
       data-node-id={nodeId}
-      style={{ height: spec.height }}
+      style={{ '--cells': spec.cells, '--content-height': `${spec.height}px` }}
       aria-label={spec.label}
       onClick={(event) => {
         // бейдж — ручка перетаскивания, его клик не выбирает ноду

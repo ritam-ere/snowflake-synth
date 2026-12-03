@@ -12,7 +12,7 @@ import SamplerTab from '../SamplerTab/SamplerTab.jsx'
 import SnowflakePanel from '../SnowflakePanel/SnowflakePanel.jsx'
 import StartOverlay from '../StartOverlay/StartOverlay.jsx'
 import VoiceTab from '../VoiceTab/VoiceTab.jsx'
-import { CELL, LINE, matLayout } from './matLayout.js'
+import { CELL, LINE, columnsFor, matLayout } from './matLayout.js'
 import { loadPanelOpen, savePanelOpen } from './storage.js'
 import useSurprise from './useSurprise.js'
 
@@ -46,6 +46,11 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
   const mat = matLayout(screen.width, screen.height, panelOpen, cellSize, LINE)
+  // Колонок карточек — сколько помещается по ширине поля
+  const columnCount = columnsFor(mat.cols)
+  useEffect(() => {
+    dispatch({ type: 'SET_COLUMN_COUNT', count: columnCount })
+  }, [columnCount, panelOpen])
   const matStyle = {
     '--cell': `${cellSize}px`,
     '--mat-line-width': `${LINE}px`,

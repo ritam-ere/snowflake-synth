@@ -1,12 +1,29 @@
-/* Поле эффектов — коврик в клетку (задача 5.2). Размер поля — целое
-   число клеток плюс толщина линии (App/matLayout.js), поэтому первая
-   линия лежит на левом/верхнем крае, последняя — ровно на правом/нижнем;
-   отдельной рамки нет. Карточки по клеткам встанут в задаче 5.3 */
+/* Поле эффектов — коврик в клетку (задачи 5.2–5.3). Размер поля — целое
+   число клеток плюс толщина линии (App/matLayout.js). Сетка нарисована
+   на прокручиваемом слое и едет вместе с карточками, поэтому карточки
+   всегда стоят на клетках */
 .NodeSpace {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
-  padding: 16px;
+  border-radius: var(--radius-mat);
+  overflow: hidden;
+}
+
+/* Отступ от края поля — одна клетка: в ней висят лампочки слева и
+   бейджи сверху. Снизу три клетки — над кнопками, чтобы последние
+   карточки можно было прокрутить выше них. Между колонками и
+   карточками — одна клетка: карточка накрывает свои крайние линии,
+   поэтому промежуток — клетка без одной линии */
+.NodeSpace-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--cell) - var(--mat-line-width));
+  padding: var(--cell) var(--cell) calc(3 * var(--cell)) var(--cell);
+  overflow-x: hidden;
+  overflow-y: auto;
   background-image:
     linear-gradient(
       to right,
@@ -19,46 +36,40 @@
       transparent var(--mat-line-width)
     );
   background-size: var(--cell) var(--cell);
-  border-radius: var(--radius-mat);
-  overflow: hidden;
+  background-attachment: local;
 }
 
-.NodeSpace-columns {
-  display: flex;
-  gap: 16px;
-  height: 100%;
-  /* Место под бейджи и лампочки, выступающие за край нод: прокрутка
-     обрезает всё за своим краем, а «×» 32px над лампочкой шире самой
-     лампочки — поэтому слева запас до внутреннего края поля.
-     Снизу запас под кнопки Edit / Export и темп, чтобы последние ноды
-     можно было прокрутить выше них. Справа запас под кнопку выбора
-     ноды в режиме Edit */
-  padding: 11px 11px 72px 16px;
-  margin: -11px -11px 0 -16px;
-  overflow-y: auto;
-}
-
+/* Колонка — 5 клеток */
 .NodeSpace-column {
   display: flex;
-  flex: 1 1 0;
+  flex: none;
   flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  /* Лампочки висят слева от карточки на 9px */
-  padding-left: 9px;
-  margin-left: -9px;
+  gap: calc(var(--cell) - var(--mat-line-width));
+  width: calc(5 * var(--cell) + var(--mat-line-width));
 }
 
+/* Кнопки — в нижнем ряду поля, на клетку выше нижнего края: участок
+   коврика между линиями сетки. Соседние кнопки разделяет одна линия */
 .NodeSpace-tempo {
   position: absolute;
-  bottom: 7px;
-  left: 7px;
+  /* Над карточками, их бейджами и кнопками выбора, когда поле прокручено */
+  z-index: 4;
+  bottom: calc(var(--cell) + var(--mat-line-width));
+  left: calc(var(--cell) + var(--mat-line-width));
 }
 
 .NodeSpace-buttons {
   position: absolute;
-  right: 7px;
-  bottom: 7px;
+  z-index: 4;
+  right: calc(var(--cell) + var(--mat-line-width));
+  bottom: calc(var(--cell) + var(--mat-line-width));
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--mat-line-width);
+}
+
+.NodeSpace-row {
+  display: flex;
+  gap: var(--mat-line-width);
 }

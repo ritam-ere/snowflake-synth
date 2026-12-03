@@ -159,3 +159,13 @@
     transition: none;
   }
 }
+
+/* На поле коврика (задача 5.3): участок между линиями сетки, 6 × 2
+   клетки, без своей рамки — края дают линии сетки */
+.NodeSpace-tempo .Tempo {
+  width: calc(6 * var(--cell) - var(--mat-line-width));
+  height: calc(2 * var(--cell) - var(--mat-line-width));
+  background: var(--background);
+  border: 0;
+  border-radius: 0;
+}

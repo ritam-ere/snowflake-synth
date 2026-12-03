@@ -1,6 +1,11 @@
 // Описание эффектов: параметры, диапазоны, значения по умолчанию (раздел 9 ТЗ).
 // Это данные для ядра: здесь нет ни звука, ни интерфейса.
 //
+// cells  — высота карточки в клетках коврика (36 px, задача 5.3 ТЗ
+//          второго модуля); карточка шириной 5 клеток
+// height — высота содержимого по макету первого модуля, px: по ней
+//          контролы центрируются внутри карточки
+//
 // Виды параметров:
 //   range   — число в диапазоне [min, max]
 //   options — выбор одного значения из списка
@@ -20,6 +25,7 @@ const YES_NO = { true: 'yes', false: 'no' }
 export const EFFECTS = {
   reverb: {
     label: 'REVERB',
+    cells: 3,
     height: 112,
     params: {
       decay: { kind: 'range', min: 0, max: 1, default: 0.5, unit: '%' },
@@ -29,6 +35,7 @@ export const EFFECTS = {
 
   delay: {
     label: 'DELAY',
+    cells: 8,
     height: 269,
     params: {
       feedback: {
@@ -57,6 +64,7 @@ export const EFFECTS = {
 
   chorus: {
     label: 'CHORUS',
+    cells: 6,
     height: 206,
     params: {
       depth: { kind: 'range', min: 0, max: 1, default: 0.5, unit: '%' },
@@ -79,6 +87,7 @@ export const EFFECTS = {
 
   distortion: {
     label: 'DISTORTION',
+    cells: 5,
     height: 168,
     params: {
       drive: { kind: 'range', min: 0, max: 1, default: 0.3, unit: '%' },
@@ -96,6 +105,7 @@ export const EFFECTS = {
 
   phaser: {
     label: 'PHASER',
+    cells: 5,
     height: 168,
     params: {
       freq: {
@@ -113,6 +123,7 @@ export const EFFECTS = {
 
   vibrato: {
     label: 'VIBRATO',
+    cells: 5,
     height: 168,
     params: {
       depth: { kind: 'range', min: 0, max: 1, default: 0.2, unit: '%' },
@@ -130,6 +141,7 @@ export const EFFECTS = {
 
   pitchShift: {
     label: 'P SHIFT',
+    cells: 3,
     height: 112,
     params: {
       interval: {

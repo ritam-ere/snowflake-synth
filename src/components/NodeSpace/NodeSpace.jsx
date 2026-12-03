@@ -111,31 +111,40 @@ export default function NodeSpace({
         />
       </div>
 
+      {/* Кнопки по клеткам (задача 5.3): Edit и Surprise Me в нижнем ряду;
+          в режиме Edit над ними второй ряд — Reset All и Delete, чтобы
+          ряд не наезжал на темп даже на узком окне */}
       <div className="NodeSpace-buttons">
         {editing && (
-          <>
+          <div className="NodeSpace-row">
             <Button
               text="Reset All"
+              cells={4}
               handleClick={() => dispatch({ type: 'RESET_NODES' })}
             />
             <Button
               text={selected.length ? `Delete ${selected.length}` : 'Delete'}
+              cells={selected.length ? 4 : 3}
               faint={selected.length === 0}
               handleClick={() => dispatch({ type: 'DELETE_SELECTED' })}
             />
-          </>
+          </div>
         )}
-        <Button
-          text="Edit"
-          hotkey="F"
-          active={editing}
-          handleClick={() => dispatch({ type: 'SET_EDITING', on: !editing })}
-        />
-        <Button
-          icon="present"
-          text="Surprise Me!"
-          handleClick={handleSurprise}
-        />
+        <div className="NodeSpace-row">
+          <Button
+            text="Edit"
+            hotkey="F"
+            cells={3}
+            active={editing}
+            handleClick={() => dispatch({ type: 'SET_EDITING', on: !editing })}
+          />
+          <Button
+            icon="present"
+            text="Surprise Me!"
+            cells={6}
+            handleClick={handleSurprise}
+          />
+        </div>
       </div>
     </section>
   )

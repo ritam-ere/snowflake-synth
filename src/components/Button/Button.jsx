@@ -10,6 +10,8 @@ import Icon from '../Icon/Icon.jsx'
 // faint — блеклая кнопка (текст White 20), например Add Effect;
 //   она активна, при наведении текст White 60.
 // label — подпись для экранного диктора, если у кнопки только иконка.
+// cells — кнопка на поле коврика (задача 5.3): ширина в клетках, высота —
+//   две клетки; выглядит как чистый участок коврика с засечками по краю.
 
 export default function Button({
   icon,
@@ -19,10 +21,12 @@ export default function Button({
   active = false,
   faint = false,
   disabled = false,
+  cells,
   handleClick
 }) {
   const type = icon && text ? 'icon-text' : icon ? 'icon' : 'text'
   const classes = ['Button', `Button-${type}`]
+  if (cells) classes.push('Button-mat')
   if (active) classes.push('is-active')
   if (faint) classes.push('is-faint')
 
@@ -34,6 +38,7 @@ export default function Button({
       aria-pressed={active || undefined}
       aria-keyshortcuts={hotkey}
       disabled={disabled}
+      style={cells ? { '--w': cells } : undefined}
       onClick={handleClick}
     >
       {icon && <Icon name={icon} />}

@@ -12,7 +12,11 @@ import {
   reducer,
   voicesOfNode
 } from './state.js'
-import { EFFECT_TYPES, defaultSettings } from './effects.js'
+import { EFFECTS, EFFECT_TYPES, defaultSettings } from './effects.js'
+
+const EFFECTS_CELLS = Object.fromEntries(
+  Object.entries(EFFECTS).map(([type, spec]) => [type, spec.cells])
+)
 
 // Применяет несколько действий подряд
 function run(state, ...actions) {
@@ -456,7 +460,8 @@ describe('Панель снежинки: 4 ↔ 5 колонок', () => {
 
   test('высота колонки считается с отступами 16 px', () => {
     const s = fresh()
-    expect(columnHeight(s, ['n1', 'n3'])).toBe(168 + 16 + 112)
+    // Vibrato 5 клеток + клетка между + Reverb 3 клетки
+    expect(columnHeight(s, ['n1', 'n3'])).toBe(5 + 1 + 3)
   })
 
   test('повторная команда в то же состояние ничего не меняет', () => {
@@ -633,5 +638,45 @@ describe('режим редактирования', () => {
     expect(s.layout.columns[0]).toHaveLength(1)
     // id не повторяются: сид узора у новой ноды свой
     expect(Object.keys(s.nodes)[0]).toBe('n5')
+  })
+})
+
+describe('Число колонок по ширине окна', () => {
+  test('меньше колонок — карточки уходят в самые короткие', () => {
+    const s = run(fresh(), { type: 'SET_COLUMN_COUNT', count: 3 })
+    expect(s.layout.columns.length).toBe(3)
+    expect(s.layout.columns.flat().sort()).toEqual(['n1', 'n2', 'n3', 'n4'])
+    // n4 (Reverb, 3 клетки) уходит в самую короткую — к n3 (тоже Reverb)
+    expect(s.layout.columns[2]).toEqual(['n3', 'n4'])
+  })
+
+  test('больше колонок — новые пустые', () => {
+    const s = run(fresh(), { type: 'SET_COLUMN_COUNT', count: 6 })
+    expect(s.layout.columns.length).toBe(6)
+    expect(s.layout.columns[5]).toEqual([])
+  })
+
+  test('от одной до шести, мусор не меняет состояние', () => {
+    expect(
+      run(fresh(), { type: 'SET_COLUMN_COUNT', count: 0 }).layout.columns
+    ).toHaveLength(1)
+    expect(
+      run(fresh(), { type: 'SET_COLUMN_COUNT', count: 20 }).layout.columns
+    ).toHaveLength(6)
+    const s = fresh()
+    expect(reducer(s, { type: 'SET_COLUMN_COUNT', count: 'x' })).toBe(s)
+    expect(reducer(s, { type: 'SET_COLUMN_COUNT', count: 4 })).toBe(s)
+  })
+
+  test('высоты карточек в клетках', () => {
+    expect(EFFECTS_CELLS).toEqual({
+      reverb: 3,
+      delay: 8,
+      chorus: 6,
+      distortion: 5,
+      phaser: 5,
+      vibrato: 5,
+      pitchShift: 3
+    })
   })
 })

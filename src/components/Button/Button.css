@@ -56,3 +56,62 @@
 .Button-hotkey {
   color: var(--white-20);
 }
+
+/* ---------- Кнопка на поле коврика (задача 5.3) ----------
+   Чистый участок коврика: лежит между линиями сетки (ширина — целое
+   число клеток без одной линии, высота — две клетки), закрывает линии
+   внутри себя; по нижнему и левому краю — засечки линейки, как на углу
+   настоящего коврика: каждые 9 px короткая, каждую клетку — длинная */
+.Button-mat {
+  justify-content: center;
+  width: calc(var(--w) * var(--cell) - var(--mat-line-width));
+  height: calc(2 * var(--cell) - var(--mat-line-width));
+  padding: 0 12px;
+  background-color: var(--background);
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--ticks) 0 2px,
+      transparent 2px calc(var(--cell) / 4)
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--ticks) 0 2px,
+      transparent 2px var(--cell)
+    ),
+    repeating-linear-gradient(
+      to top,
+      var(--ticks) 0 2px,
+      transparent 2px calc(var(--cell) / 4)
+    ),
+    repeating-linear-gradient(
+      to top,
+      var(--ticks) 0 2px,
+      transparent 2px var(--cell)
+    );
+  background-position:
+    left bottom,
+    left bottom,
+    left bottom,
+    left bottom;
+  background-size:
+    100% 5px,
+    100% 10px,
+    5px 100%,
+    10px 100%;
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 0;
+  --ticks: var(--mat-mark-faint);
+}
+
+.Button-mat:hover:not(:disabled),
+.Button-mat.is-active {
+  background-color: var(--card);
+  color: var(--white-100);
+  --ticks: var(--mat-mark);
+}
+
+.Button-mat:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--white-60);
+}

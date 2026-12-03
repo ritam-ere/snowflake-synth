@@ -1,5 +1,9 @@
+/* Карточка стоит на клетках коврика (задача 5.3): высота — целое число
+   клеток плюс толщина линии, так что верхний и нижний края лежат на
+   линиях сетки; ширина — колонка, 5 клеток */
 .Fx {
   position: relative;
+  height: calc(var(--cells) * var(--cell) + var(--mat-line-width));
   transition:
     box-shadow 120ms linear,
     opacity var(--voice-duration) linear;
@@ -37,12 +41,20 @@
 }
 
 /* Контролы: блок 156 px по центру ноды, позиции из кита
-   (в ките нода 209 px, контролы с left 27) */
+   (в ките нода 209 px, контролы с left 27). Карточка по клеткам чуть
+   выше содержимого из макета — блок сдвинут вниз на половину разницы */
 .FxControls {
   position: relative;
   width: 156px;
-  height: 100%;
+  height: var(--content-height);
   margin: 0 auto;
+  top: calc(
+    (
+        var(--cells) * var(--cell) + var(--mat-line-width) -
+          var(--content-height)
+      ) /
+      2
+  );
   /* Обводка поинтеров кнобов и полосок — цвет карточки ноды */
   --knob-outline: var(--card);
   --strip-outline: var(--card);
