@@ -10,8 +10,9 @@
   display: block;
 }
 
+/* Засечки — того же цвета, что линии сетки поля */
 .MatRuler-tick {
-  stroke: var(--mat-mark);
+  stroke: var(--mat-line);
   stroke-width: var(--mat-line-width, 2px);
 }
 

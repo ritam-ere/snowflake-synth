@@ -5,6 +5,7 @@ import { EFFECTS } from '../../core/effects.js'
 import { voicesOfNode } from '../../core/state.js'
 import Dot from '../Dot/Dot.jsx'
 import FxControls from './FxControls.jsx'
+import { cutRadii } from './cutShape.js'
 
 // Нода эффекта (Fx из кита): карточка высотой из кита, бейдж с названием
 // сверху, «лампочки» слева и контролы по киту.
@@ -40,6 +41,8 @@ export default function Fx({
   const through = voicesThrough(state, nodeId)
   const inlets = chainsTo(state, nodeId)
   const labelOf = (id) => EFFECTS[state.nodes[id].type].label
+  // Своя «вырезанная» форма у каждой карточки (задача 5.4)
+  const cut = cutRadii(nodeId, spec.height)
 
   // Подсветка, когда над нодой отпускают протянутую связь
   const classes = ['Fx', `Fx-${node.type}`]
@@ -61,7 +64,13 @@ export default function Fx({
     <article
       className={classes.join(' ')}
       data-node-id={nodeId}
-      style={{ height: spec.height }}
+      style={{
+        height: spec.height,
+        '--r-tl': `${cut.tl}px`,
+        '--r-tr': `${cut.tr}px`,
+        '--r-br': `${cut.br}px`,
+        '--r-bl': `${cut.bl}px`
+      }}
       aria-label={spec.label}
       onClick={(event) => {
         // бейдж — ручка перетаскивания, его клик не выбирает ноду
@@ -119,7 +128,7 @@ export default function Fx({
 
       {!editing && (
         <span
-          className="Fx-outlet"
+          className={cut.br > 18 ? 'Fx-outlet is-side' : 'Fx-outlet'}
           data-outlet={nodeId}
           title="Drag to another effect"
           onPointerDown={(event) => handleChainStart?.(nodeId, event)}

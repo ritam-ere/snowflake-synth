@@ -6,7 +6,10 @@
   flex: none;
   width: 100%;
   background: var(--card);
-  border-radius: var(--radius-card);
+  /* Вырезанная карточка (задача 5.4): у каждого угла свой радиус —
+     Fx/cutShape.js */
+  border-radius: var(--r-tl, 18px) var(--r-tr, 18px) var(--r-br, 18px)
+    var(--r-bl, 18px);
 }
 
 /* Бейдж: по центру над верхним краем */
@@ -29,7 +32,8 @@
    поэтому коробки 18px идут через 4px и сдвинуты на кольцо */
 .Fx-dots {
   position: absolute;
-  top: 12px;
+  /* Под крупным левым верхним углом лампочки опускаются к прямому краю */
+  top: max(12px, calc(var(--r-tl, 0px) * 0.6));
   left: -9px;
   display: flex;
   flex-direction: column;
@@ -213,6 +217,13 @@ body.is-linking .Fx-unlink {
   transform: scale(1.4);
 }
 
+/* Крупный правый нижний угол: на нижнем крае выход уехал бы к середине,
+   под бейдж карточки ниже, — поэтому он на правом крае, над изгибом */
+.Fx-outlet.is-side {
+  right: -9px;
+  bottom: calc(var(--r-br) + 4px);
+}
+
 body.is-linking .Fx-outlet {
   cursor: grabbing;
 }
@@ -300,10 +311,11 @@ body.is-moving-node * {
 /* Кнопка выбора — круг в правом верхнем углу, как лампочки слева,
    с кольцом 4px цвета фона, как у «×» связи. Пустой круг с обводкой —
    не выбрана, белый с галочкой — выбрана (как мультиселект в iOS) */
+/* Кнопка выбора сидит на изгибе правого верхнего угла (под 45°) */
 .Fx-select {
   position: absolute;
-  top: -11px;
-  right: -11px;
+  top: calc(var(--r-tr, 0px) * 0.293 - 11px);
+  right: calc(var(--r-tr, 0px) * 0.293 - 11px);
   z-index: 3;
   display: flex;
   align-items: center;
