@@ -7,7 +7,7 @@ import { createInitialState, reducer } from '../../core/state.js'
 import { VOICE_IDS } from '../../core/voices.js'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
 import useLinkDrag from '../LinkLayer/useLinkDrag.js'
-import NodeSpace from '../NodeSpace/NodeSpace.jsx'
+import NodeSpace, { newSeed } from '../NodeSpace/NodeSpace.jsx'
 import SamplerTab from '../SamplerTab/SamplerTab.jsx'
 import SnowflakePanel from '../SnowflakePanel/SnowflakePanel.jsx'
 import StartOverlay from '../StartOverlay/StartOverlay.jsx'
@@ -70,7 +70,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleEscape)
   }, [openVoice])
 
-  // Режим редактирования с клавиатуры: F — войти / выйти, Esc — выйти,
+  // Клавиши поля: R — Surprise Me; режим редактирования: F — войти / выйти, Esc — выйти,
   // Delete / Backspace — удалить выбранные ноды
   const editing = state.ui.editing
   useEffect(() => {
@@ -83,6 +83,10 @@ export default function App() {
 
       if (event.code === 'KeyF') {
         dispatch({ type: 'SET_EDITING', on: !editing })
+      } else if (event.code === 'KeyR') {
+        // Surprise Me (задача 4.1): по физической клавише, и в русской
+        // раскладке тоже
+        dispatch({ type: 'SURPRISE', seed: newSeed() })
       } else if (editing && event.key === 'Escape') {
         dispatch({ type: 'SET_EDITING', on: false })
       } else if (

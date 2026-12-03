@@ -19,7 +19,14 @@ import useNodeDrag from './useNodeDrag.js'
 // Ноды можно переставлять, потянув за бейдж (useNodeDrag).
 // Edit (или F) — режим редактирования: у нод кнопки выбора, внизу
 // Reset All (убрать все эффекты) и Delete (удалить выбранные).
-// Export пока неактивна. Слева внизу — контрол темпа (Tempo)
+// Surprise Me (или R) — новые ручки и связи (задача 4.1, core/surprise.js).
+// Слева внизу — контрол темпа (Tempo)
+// Число-зерно для сюрприза: случайность живёт здесь, в обработчике
+// нажатия, а редьюсер остаётся чистым
+export function newSeed() {
+  return Math.floor(Math.random() * 2 ** 31)
+}
+
 export default function NodeSpace({
   state,
   drag,
@@ -128,7 +135,12 @@ export default function NodeSpace({
           active={editing}
           handleClick={() => dispatch({ type: 'SET_EDITING', on: !editing })}
         />
-        <Button icon="export" label="Export" />
+        <Button
+          icon="present"
+          text="Surprise Me!"
+          hotkey="R"
+          handleClick={() => dispatch({ type: 'SURPRISE', seed: newSeed() })}
+        />
       </div>
     </section>
   )
