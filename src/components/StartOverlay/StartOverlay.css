@@ -1,11 +1,18 @@
-/* Затемнение поверх всего экрана с подсказкой по центру */
+/* Стартовый экран: коврик с сеткой поверх размытого интерфейса и
+   «вырезанная» карточка по центру */
 .StartOverlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--overlay);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: var(--overlay);
+  /* Сетка коврика — те же клетки и линии, что на поле эффектов */
+  background-image:
+    linear-gradient(var(--mat-line) var(--mat-line-width), transparent 0),
+    linear-gradient(90deg, var(--mat-line) var(--mat-line-width), transparent 0);
+  background-size: var(--cell) var(--cell);
+  background-position: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: opacity 400ms ease;
 }
 
@@ -16,12 +23,11 @@
 
 .StartOverlay-button {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
   width: 100%;
   height: 100%;
+  padding: var(--gap-main);
   color: var(--white-100);
   cursor: pointer;
   outline: none;
@@ -31,31 +37,153 @@
   cursor: default;
 }
 
+/* Карточка — как карточки эффектов: свой радиус у каждого угла */
+.StartOverlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  max-width: 100%;
+  padding: 48px 64px 40px;
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--r-tl) var(--r-tr) var(--r-br) var(--r-bl);
+}
+
+/* Наклейки голосов — как лампочки на карточках: цвет голоса и белая
+   обводка; за ними звёздочка сэмплера */
+.StartOverlay-stickers {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 40px;
+}
+
+.StartOverlay-sticker {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--white-100);
+  border-radius: var(--radius-dot);
+}
+
+.StartOverlay-sticker-lead {
+  background: var(--voice-lead);
+}
+
+.StartOverlay-sticker-bass {
+  background: var(--voice-bass);
+}
+
+.StartOverlay-sticker-extra {
+  background: var(--voice-extra);
+}
+
+/* «*» шрифтом голосов, как на плашке сэмплера */
+.StartOverlay-star {
+  margin-left: 2px;
+  color: var(--sampler-star);
+  font-size: 88px;
+  font-weight: var(--text-voice-weight);
+  line-height: 0;
+  transform: translateY(19px);
+}
+
+.StartOverlay-title {
+  white-space: nowrap;
+}
+
+/* Подсказка выглядит как кнопка интерфейса */
 .StartOverlay-hint {
+  padding: 15px 24px;
+  background: var(--button);
+  border: var(--border);
+  border-radius: var(--radius-card);
   color: var(--white-60);
+  white-space: nowrap;
+  transition:
+    background-color var(--voice-duration) linear,
+    color var(--voice-duration) linear;
 }
 
-.StartOverlay.is-idle .StartOverlay-hint {
-  animation: start-hint 1600ms ease-in-out infinite;
+.StartOverlay-button:hover:not(:disabled) .StartOverlay-hint,
+.StartOverlay-button:focus-visible .StartOverlay-hint {
+  background: var(--button-hover);
+  color: var(--white-100);
 }
 
-.StartOverlay.is-loading .StartOverlay-hint {
-  animation: start-hint 800ms ease-in-out infinite;
+.StartOverlay.is-error .StartOverlay-hint {
+  color: var(--white-100);
 }
 
-@keyframes start-hint {
+/* Ожидание клика: наклейки по очереди чуть подпрыгивают */
+.StartOverlay-sticker,
+.StartOverlay-star {
+  animation: start-hop 2400ms ease-in-out infinite;
+}
+
+.StartOverlay-sticker-bass {
+  animation-delay: 150ms;
+}
+
+.StartOverlay-sticker-extra {
+  animation-delay: 300ms;
+}
+
+.StartOverlay-star {
+  animation-name: start-hop-star;
+  animation-delay: 450ms;
+}
+
+/* Загрузка — быстрее */
+.StartOverlay.is-loading .StartOverlay-sticker,
+.StartOverlay.is-loading .StartOverlay-star {
+  animation-duration: 900ms;
+}
+
+.StartOverlay.is-error .StartOverlay-sticker,
+.StartOverlay.is-error .StartOverlay-star {
+  animation: none;
+}
+
+@keyframes start-hop {
   0%,
+  30%,
   100% {
-    opacity: 0.5;
+    transform: translateY(0);
   }
 
-  50% {
-    opacity: 1;
+  15% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes start-hop-star {
+  0%,
+  30%,
+  100% {
+    transform: translateY(19px) rotate(0deg);
+  }
+
+  15% {
+    transform: translateY(11px) rotate(36deg);
+  }
+}
+
+/* Узкое окно: название мельче, чтобы карточка не вылезала за край */
+@media (max-width: 760px) {
+  .StartOverlay-card {
+    gap: 28px;
+    padding: 36px 32px 32px;
+  }
+
+  .StartOverlay-title {
+    font-size: 64px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .StartOverlay-hint {
+  .StartOverlay-sticker,
+  .StartOverlay-star {
     animation: none !important;
   }
 }
