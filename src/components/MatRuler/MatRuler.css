@@ -12,11 +12,7 @@
 
 .MatRuler-tick {
   stroke: var(--mat-mark);
-  stroke-width: 1;
-}
-
-.MatRuler-tick.is-short {
-  stroke: var(--mat-mark-faint);
+  stroke-width: var(--mat-line-width, 2px);
 }
 
 .MatRuler-number {
@@ -25,7 +21,7 @@
 
 .MatRuler-diagonal line {
   stroke: var(--mat-line);
-  stroke-width: 1;
+  stroke-width: var(--mat-line-width, 2px);
 }
 
 .MatRuler-angle {

@@ -1,17 +1,25 @@
-/* Поле эффектов — коврик в клетку 28 px (задача 5.2). Линии в 1 px
-   от начала поля; карточки пока лежат поверх сетки как есть, по
-   клеткам они встанут в задаче 5.3 */
+/* Поле эффектов — коврик в клетку (задача 5.2). Размер поля — целое
+   число клеток плюс толщина линии (App/matLayout.js), поэтому первая
+   линия лежит на левом/верхнем крае, последняя — ровно на правом/нижнем;
+   отдельной рамки нет. Карточки по клеткам встанут в задаче 5.3 */
 .NodeSpace {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
   padding: 16px;
   background-image:
-    linear-gradient(to right, var(--mat-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--mat-line) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      var(--mat-line) var(--mat-line-width),
+      transparent var(--mat-line-width)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--mat-line) var(--mat-line-width),
+      transparent var(--mat-line-width)
+    );
   background-size: var(--cell) var(--cell);
-  border: var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-mat);
   overflow: hidden;
 }
 

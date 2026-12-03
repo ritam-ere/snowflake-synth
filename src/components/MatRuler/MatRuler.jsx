@@ -2,33 +2,55 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { rulerMarks } from './rulerMath.js'
 
-// Разметка левой панели — угол коврика для резки (задача 5.2): по обоим
-// краям засечки линейки (каждая клетка 28 px — короткая, каждые две —
-// средняя, каждые четыре — длинная с цифрой), отсчёт снизу вверх, как на
-// эскизе. Из нижнего правого угла — диагонали 45° и 60°, как на
-// настоящем коврике.
+// Разметка левой панели — угол коврика (задача 5.2): по обоим краям
+// засечки линейки на тех же горизонталях, что линии сетки поля эффектов
+// (длинная с цифрой — на каждой второй, короткая — между ними), отсчёт
+// снизу вверх, как на эскизе. Из нижнего правого угла — диагонали 45° и
+// 60°, как на настоящем коврике.
 //
-// Рисуется в SVG по размеру панели: панель сворачивается и растягивается,
-// поэтому размер читается через ResizeObserver. Лежит под снегопадом и
-// не перехватывает указатель
+// Рисуется в SVG по размеру панели. Где лежит сетка поля, читается из
+// DOM: панель сворачивается, окно меняет размер, поэтому оба блока
+// отслеживаются через ResizeObserver. Лежит под снегопадом и не
+// перехватывает указатель
 
-export default function MatRuler() {
+export default function MatRuler({ cell, line }) {
   const box = useRef(null)
-  const [size, setSize] = useState({ width: 0, height: 0 })
+  const [geometry, setGeometry] = useState(null)
 
   useEffect(() => {
     const el = box.current
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      setSize({ width: Math.round(width), height: Math.round(height) })
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+    const space = document.querySelector('.NodeSpace')
+    if (!el || !space) return
 
-  const { width, height } = size
-  const { ticks, numbers, diagonals } = rulerMarks(width, height)
+    function measure() {
+      const panel = el.getBoundingClientRect()
+      const field = space.getBoundingClientRect()
+      setGeometry({
+        width: Math.round(panel.width),
+        height: Math.round(panel.height),
+        grid: {
+          top: Math.round(field.top - panel.top),
+          rows: Math.round((field.height - line) / cell),
+          cell,
+          line
+        }
+      })
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    observer.observe(space)
+    return () => observer.disconnect()
+  }, [cell, line])
+
+  const width = geometry?.width ?? 0
+  const height = geometry?.height ?? 0
+  const { ticks, numbers, diagonals } = rulerMarks(
+    width,
+    height,
+    geometry?.grid
+  )
 
   return (
     <div className="MatRuler" ref={box} aria-hidden="true">

@@ -7,8 +7,9 @@
   width: var(--panel-open-width);
   padding: 12px;
   background: var(--white-2);
-  border: var(--border);
-  border-radius: var(--radius-card);
+  /* Рамка — линия коврика той же толщины, что сетка поля */
+  border: var(--mat-line-width, 2px) solid var(--mat-line);
+  border-radius: var(--radius-mat);
   overflow: hidden;
   transition: width var(--panel-duration) var(--panel-easing);
 }

@@ -8,10 +8,17 @@ import Snowfall from '../Snowfall/Snowfall.jsx'
 // коврика (MatRuler), поверх неё — снегопад:
 // каждая сыгранная нота выпускает пиксельную снежинку, эффекты голоса
 // меняют её вид и полёт (components/Snowfall)
-export default function SnowflakePanel({ state, engine, open, handleToggle }) {
+export default function SnowflakePanel({
+  state,
+  engine,
+  open,
+  cell,
+  line,
+  handleToggle
+}) {
   return (
     <aside className={open ? 'SnowflakePanel' : 'SnowflakePanel is-closed'}>
-      <MatRuler />
+      <MatRuler cell={cell} line={line} />
       <Snowfall engine={engine} state={state} />
 
       <div className="SnowflakePanel-toggle">
