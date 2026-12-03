@@ -46,7 +46,7 @@
 .Knob-pointer {
   fill: var(--white-100);
   /* Обводка цвета карточки ноды отделяет поинтер от дуги */
-  stroke: var(--knob-outline, #1e1e1e);
+  stroke: var(--knob-outline, var(--card));
 }
 
 .Knob-label {

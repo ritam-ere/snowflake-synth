@@ -43,13 +43,13 @@
 
 /* Линия указателя — цвет обводки бегунка (карточка ноды или голос) */
 .Strip-line {
-  fill: var(--strip-outline, #1e1e1e);
+  fill: var(--strip-outline, var(--card));
 }
 
 /* Бегунок белый; обводка цвета фона под полоской отделяет его */
 .Strip-pointer {
   fill: var(--white-100);
-  stroke: var(--strip-outline, #1e1e1e);
+  stroke: var(--strip-outline, var(--card));
 }
 
 /* Tone: градиент от самого бледного к самому яркому */

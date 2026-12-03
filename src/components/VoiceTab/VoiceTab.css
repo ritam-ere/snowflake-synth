@@ -5,26 +5,32 @@
   flex: 1 1 0;
   min-width: 0;
   height: var(--voice-height);
-  background: var(--voice-color);
-  border: var(--border);
+  background: var(--voice-plate);
+  /* Без обводки: в макете плашки голосов — сплошная заливка */
   border-radius: var(--radius-card);
   /* Обводка поинтеров кнобов и полосок — цвет голоса */
-  --knob-outline: var(--voice-color);
-  --strip-outline: var(--voice-color);
+  --knob-outline: var(--voice-plate);
+  --strip-outline: var(--voice-plate);
 }
 
 .VoiceTab-lead {
   --voice-color: var(--voice-lead);
+  --voice-plate: var(--voice-lead-plate);
+  --voice-ink: var(--voice-lead-ink);
   --voice-dark: var(--voice-lead-dark);
 }
 
 .VoiceTab-bass {
   --voice-color: var(--voice-bass);
+  --voice-plate: var(--voice-bass-plate);
+  --voice-ink: var(--voice-bass-ink);
   --voice-dark: var(--voice-bass-dark);
 }
 
 .VoiceTab-extra {
   --voice-color: var(--voice-extra);
+  --voice-plate: var(--voice-extra-plate);
+  --voice-ink: var(--voice-extra-ink);
   --voice-dark: var(--voice-extra-dark);
 }
 
@@ -53,6 +59,7 @@
 }
 
 .VoiceTab-name {
+  color: var(--voice-ink);
   /* С плашкой сэмплера голоса стали уже: на узком окне название
      уменьшается, чтобы влезть целиком («extra» ≈ 2.3 своего кегля
      в ширину, берём 2.4 с запасом), но не крупнее кегля из макета */
@@ -125,22 +132,28 @@
   background: var(--voice-dark);
 }
 
-/* Точка сидит на нижнем крае; при наведении на низ — «+» 32px */
+/* Точка сидит центром ровно на нижнем крае плашки, как в макете;
+   при наведении на низ — «+» 32px. Контейнер высотой с саму точку
+   (10px + кольцо 4px с двух сторон), иначе точка поднимается */
 .VoiceTab-dot {
   position: absolute;
-  bottom: -9px;
+  bottom: calc(-1 * (var(--dot-size) / 2 + 4px));
   left: 50%;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--dot-size) + 8px);
   transform: translateX(-50%);
 }
 
 .VoiceTab-dot-add {
   display: none;
-  margin-bottom: -11px;
 }
 
+/* «+» — яркого цвета голоса: у тёмной плашки bass затемнение
+   на коврике потерялось бы */
 .VoiceTab-dot-add .Dot {
-  --dot-color: var(--voice-dark);
+  --dot-color: var(--voice-color);
 }
 
 .VoiceTab-bottom:hover .VoiceTab-dot-default,

@@ -24,10 +24,9 @@
   overflow: visible;
 }
 
+/* Без обводки, как в макете; обводка — только у фокуса с клавиатуры */
 .SamplerTab-shape path {
   fill: var(--sampler-fill);
-  stroke: var(--white-10);
-  stroke-width: 1;
   transition: fill 120ms linear;
 }
 

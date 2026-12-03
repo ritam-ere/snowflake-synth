@@ -1,22 +1,36 @@
-/* Дизайн-токены из макета Figma (раздел 5.1 ТЗ) */
+/* Дизайн-токены. Палитра confettynth (задача 5.1 ТЗ второго модуля) снята
+   по пикселям со скриншота макета Figma от 4 декабря 2026 */
 :root {
-  /* Фон */
-  --background: #151515;
+  /* Фон — тёмно-изумрудный коврик для резки */
+  --background: #002f36;
+  --card: #07363d; /* карточки эффектов, Add Effect */
+  --card-ghost: #0c3f46; /* перетаскиваемая карточка */
+  --overlay: rgba(0, 47, 54, 0.85); /* стартовый экран поверх интерфейса */
 
-  /* Голоса */
-  --voice-lead: #053bff;
-  --voice-lead-dark: #0023a3;
-  --voice-bass: #d00d0d;
-  --voice-bass-dark: #8a0909; /* в макете не задан — затемнение по аналогии с lead */
-  --voice-extra: #9bb700;
-  --voice-extra-dark: #677a00; /* в макете не задан — затемнение по аналогии с lead */
+  /* Голоса. У каждого три цвета:
+     --voice-X       — лампочки, точки, линии связей (яркий, на коврике);
+     --voice-X-plate — заливка плашки;
+     --voice-X-ink   — название голоса на плашке;
+     --voice-X-dark  — плашка при наведении */
+  --voice-lead: #d517d2;
+  --voice-lead-plate: #bb1dbb;
+  --voice-lead-ink: #d1b8fe;
+  --voice-lead-dark: #9e189e; /* в макете не задан — затемнение плашки */
+  --voice-bass: #0099ef;
+  --voice-bass-plate: #1f1518;
+  --voice-bass-ink: #0098ef;
+  --voice-bass-dark: #2e2226; /* в макете не задан — плашка тёмная, светлеет */
+  --voice-extra: #33d9da;
+  --voice-extra-plate: #01b3b2;
+  --voice-extra-ink: #5ff5f9;
+  --voice-extra-dark: #019898; /* в макете не задан — затемнение плашки */
 
-  /* Сэмплер (задача 3.2): плашка и цвета звёздочки на ударе.
-     Временные — по макету палитра придёт в M5 */
-  --sampler-fill: #1d2433;
-  --sampler-fill-hover: #252e41;
-  --sampler-fill-active: #2d384f;
-  --sampler-star: #ff5fcf;
+  /* Сэмплер: плашка и звёздочка — из макета; цвета звёздочки на ударе
+     (ножницы, бумага, бокал) в макете не заданы */
+  --sampler-fill: #081f2a;
+  --sampler-fill-hover: #0c2a38;
+  --sampler-fill-active: #113548;
+  --sampler-star: #fa6ada;
   --sampler-scissors: #ffd23f;
   --sampler-paper: #ffffff;
   --sampler-glass: #4fe3ff;
@@ -31,7 +45,7 @@
   --white-100: #ffffff;
 
   /* Служебные цвета */
-  --badge: #3d3d3d; /* бейдж с названием ноды */
+  --badge: #0c2534; /* бейдж с названием ноды */
   --text-on-white: #272727; /* текст на активном step */
 
   /* Типографика */

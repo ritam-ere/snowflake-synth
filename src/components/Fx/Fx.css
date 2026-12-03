@@ -5,7 +5,7 @@
     opacity var(--voice-duration) linear;
   flex: none;
   width: 100%;
-  background: var(--white-4);
+  background: var(--card);
   border-radius: var(--radius-card);
 }
 
@@ -44,8 +44,8 @@
   height: 100%;
   margin: 0 auto;
   /* Обводка поинтеров кнобов и полосок — цвет карточки ноды */
-  --knob-outline: #1e1e1e;
-  --strip-outline: #1e1e1e;
+  --knob-outline: var(--card);
+  --strip-outline: var(--card);
 }
 
 .FxControls-slot {
@@ -245,7 +245,7 @@ body.is-linking .Fx-outlet {
   left: 0;
   z-index: 70;
   margin: 0;
-  background: #222;
+  background: var(--card-ghost);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
   opacity: 0.95;
   pointer-events: none;
