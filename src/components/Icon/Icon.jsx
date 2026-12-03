@@ -1,10 +1,11 @@
 import React from 'react'
 
-// Иконки 28 × 28 из кита: Add, Export, Collapse.
+// Иконки 28 × 28 из кита: Add, Export, Collapse; Remove — минус для темпа.
 // Рисуются линией в цвет текста (currentColor)
 
 const PATHS = {
   add: <path d="M14 7.5V20.5M7.5 14H20.5" />,
+  remove: <path d="M7.5 14H20.5" />,
   export: (
     <>
       <path d="M14 5.5V16.5M9 11.5L14 16.5L19 11.5" />

@@ -10,6 +10,7 @@ import AddFx from '../AddFx/AddFx.jsx'
 import AddFxPopover from '../AddFxPopover/AddFxPopover.jsx'
 import Button from '../Button/Button.jsx'
 import Fx from '../Fx/Fx.jsx'
+import Tempo from '../Tempo/Tempo.jsx'
 import useNodeDrag from './useNodeDrag.js'
 
 // Поле нод: колонки из состояния ядра (4 при раскрытой панели, 5 при
@@ -18,8 +19,14 @@ import useNodeDrag from './useNodeDrag.js'
 // Ноды можно переставлять, потянув за бейдж (useNodeDrag).
 // Edit (или F) — режим редактирования: у нод кнопки выбора, внизу
 // Reset All (убрать все эффекты) и Delete (удалить выбранные).
-// Export пока неактивна
-export default function NodeSpace({ state, drag, dispatch, handleChange }) {
+// Export пока неактивна. Слева внизу — контрол темпа (Tempo)
+export default function NodeSpace({
+  state,
+  drag,
+  beats,
+  dispatch,
+  handleChange
+}) {
   const focusVoice = state.ui.openVoice
   const addCard = useRef(null)
   const [adding, setAdding] = useState(false)
@@ -78,6 +85,15 @@ export default function NodeSpace({ state, drag, dispatch, handleChange }) {
           handleClose={() => setAdding(false)}
         />
       )}
+
+      <div className="NodeSpace-tempo">
+        <Tempo
+          tempo={state.tempo}
+          beats={beats}
+          handleChange={handleChange}
+          handleNudge={(by) => dispatch({ type: 'NUDGE_TEMPO', by })}
+        />
+      </div>
 
       <div className="NodeSpace-buttons">
         {editing && (
