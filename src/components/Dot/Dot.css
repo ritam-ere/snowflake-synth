@@ -70,3 +70,8 @@ button.Dot:focus-visible {
 .Dot-delete .Dot-sign {
   transform: rotate(45deg);
 }
+
+/* Цепочка эффект → эффект: белая точка (вход и выход карточки) */
+.Dot-chain {
+  --dot-color: var(--white-60);
+}

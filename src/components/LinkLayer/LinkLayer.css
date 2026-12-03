@@ -20,6 +20,23 @@
   --link-color: var(--voice-extra);
 }
 
+/* Протягиваемая цепочка — белая; над карточкой, куда нельзя, блекнет */
+.LinkLayer-chain {
+  --link-color: var(--white-60);
+}
+
+.LinkLayer-chain.is-refused {
+  --link-color: var(--white-20);
+}
+
+/* Цепочки эффект → эффект: видны всегда, тоньше протягиваемой связи */
+.ChainLines-line {
+  fill: none;
+  stroke: var(--white-60);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 .LinkLayer-curve {
   fill: none;
   stroke: var(--link-color);

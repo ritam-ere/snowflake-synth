@@ -39,7 +39,10 @@ export default function App() {
   }, [state])
 
   // Протягивание связи голос → нода
-  const { drag, startDrag } = useLinkDrag(dispatch)
+  const { drag, startDrag, startChain } = useLinkDrag(
+    dispatch,
+    () => latest.current
+  )
   useEffect(() => {
     document.body.classList.toggle('is-linking', Boolean(drag))
   }, [drag !== null])
@@ -185,12 +188,13 @@ export default function App() {
         <NodeSpace
           state={state}
           drag={drag}
+          startChain={startChain}
           beats={engine.current.beats}
           dispatch={dispatch}
           handleChange={handleChange}
         />
       </div>
-      <LinkLayer drag={drag} voice={state.ui.openVoice} />
+      <LinkLayer chains={state.chains} drag={drag} voice={state.ui.openVoice} />
       <StartOverlay status={audio} handleStart={startAudio} />
     </main>
   )

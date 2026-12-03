@@ -23,6 +23,7 @@ import useNodeDrag from './useNodeDrag.js'
 export default function NodeSpace({
   state,
   drag,
+  startChain,
   beats,
   dispatch,
   handleChange
@@ -47,7 +48,12 @@ export default function NodeSpace({
                 key={nodeId}
                 state={state}
                 nodeId={nodeId}
-                linkTarget={drag?.target === nodeId ? drag.voice : null}
+                linkTarget={
+                  drag?.target === nodeId ? (drag.voice ?? 'chain') : null
+                }
+                linkRefused={
+                  Boolean(drag?.node) && drag.target === nodeId && !drag.allowed
+                }
                 focusVoice={focusVoice}
                 dragging={dragging === nodeId}
                 editing={editing}
@@ -59,6 +65,10 @@ export default function NodeSpace({
                 handleUnlink={(voice, id) =>
                   dispatch({ type: 'UNLINK', voice, nodeId: id })
                 }
+                handleUnchain={(from, to) =>
+                  dispatch({ type: 'UNCHAIN', from, to })
+                }
+                handleChainStart={startChain}
                 handleChange={handleChange}
               />
             ))}
