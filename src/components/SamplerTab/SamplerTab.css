@@ -53,24 +53,11 @@
     color 260ms linear;
 }
 
-.SamplerTab-star line {
-  stroke: currentColor;
-  stroke-width: 15;
-  stroke-linecap: round;
-}
-
-/* Отверстие в середине цветка — цвета плашки */
-.SamplerTab-hole {
-  fill: var(--sampler-fill);
-  transition: fill 120ms linear;
-}
-
-.SamplerTab:hover .SamplerTab-hole {
-  fill: var(--sampler-fill-hover);
-}
-
-.SamplerTab:active .SamplerTab-hole {
-  fill: var(--sampler-fill-active);
+/* «*» тем же шрифтом и начертанием, что названия голосов */
+.SamplerTab-glyph {
+  fill: currentColor;
+  font-family: var(--font-family);
+  font-weight: var(--text-voice-weight);
 }
 
 .SamplerTab-star.is-hit {

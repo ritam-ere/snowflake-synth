@@ -26,9 +26,14 @@ const SHAPE =
   `Q ${W} ${H} ${W - CORNER} ${H} Q ${W / 2} ${H - BOW} ${CORNER} ${H} ` +
   `Q 0 ${H} 0 ${H - CORNER} Q ${BOW} ${H / 2} 0 ${CORNER} Q 0 0 ${CORNER} 0 Z`
 
-// Звёздочка-цветок из шести толстых лучей с отверстием в середине
-const RAYS = [0, 60, 120]
+// Звёздочка — символ «*» шрифтом названий голосов (ABC Maxi Round Plus),
+// как в эскизе. В этом шрифте «*» по ширине стоит ровно посередине, а его
+// середина по высоте — на 0.514 кегля выше базовой линии (замер по
+// шрифту). Поэтому базовая линия опущена на столько же: середина символа
+// попадает в центр, и поворот идёт вокруг неё
 const STAR = 64
+const STAR_SIZE = 120
+const STAR_CENTER = 0.514
 
 export default function SamplerTab({ engine }) {
   const star = useRef(null)
@@ -98,20 +103,18 @@ export default function SamplerTab({ engine }) {
         ref={star}
         width={STAR}
         height={STAR}
-        viewBox="-32 -32 64 64"
+        viewBox={`${-STAR / 2} ${-STAR / 2} ${STAR} ${STAR}`}
         aria-hidden="true"
       >
-        {RAYS.map((angle) => (
-          <line
-            key={angle}
-            x1="0"
-            y1="-20"
-            x2="0"
-            y2="20"
-            transform={`rotate(${angle})`}
-          />
-        ))}
-        <circle className="SamplerTab-hole" r="4.5" />
+        <text
+          className="SamplerTab-glyph"
+          x="0"
+          y={STAR_SIZE * STAR_CENTER}
+          fontSize={STAR_SIZE}
+          textAnchor="middle"
+        >
+          *
+        </text>
       </svg>
     </button>
   )
