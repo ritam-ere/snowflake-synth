@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { CELL, LAYOUT, LINE, matLayout, snap } from './matLayout.js'
 
 describe('Поле — целое число клеток', () => {
-  test('размер поля = клетки × 28 + толщина линии', () => {
+  test('размер поля = клетки × размер клетки + толщина линии', () => {
     const { cols, rows, width, height } = matLayout(1280, 832, true)
     expect(width).toBe(cols * CELL + LINE)
     expect(height).toBe(rows * CELL + LINE)
@@ -48,7 +48,11 @@ describe('Поле — целое число клеток', () => {
   })
 
   test('snap: ровно помещается — лишнего нет', () => {
-    expect(snap(28 * 10 + 2)).toEqual({ cells: 10, used: 282, extra: 0 })
-    expect(snap(28 * 10 + 2 + 27).extra).toBe(27)
+    expect(snap(CELL * 10 + LINE)).toEqual({
+      cells: 10,
+      used: CELL * 10 + LINE,
+      extra: 0
+    })
+    expect(snap(CELL * 10 + LINE + CELL - 1).extra).toBe(CELL - 1)
   })
 })
