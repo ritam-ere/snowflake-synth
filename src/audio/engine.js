@@ -5,6 +5,7 @@
 import * as Tone from 'tone'
 
 import { loopLengthTicks, midiToEvents, parseMidi } from '../core/midi.js'
+import { TEMPO } from '../core/tempo.js'
 import { VOICE_IDS } from '../core/voices.js'
 import { createEffect } from './effects.js'
 import { EMPTY_GRAPH, desiredGraph, diffGraph } from './graph.js'
@@ -21,6 +22,8 @@ const RAMP_SECONDS = 0.05
 // Сколько ждать хвоста старого инструмента перед удалением
 const DISPOSE_DELAY_MS = 3000
 const SILENCE_DB = -80
+// За сколько секунд темп доезжает до нового значения
+const TEMPO_RAMP_SECONDS = 0.5
 
 // Громкость голоса 0–100 → децибелы канала
 export function volumeToDb(volume) {
@@ -46,6 +49,10 @@ export function createEngine() {
   let master = null
   let meter = null
   let loading = null
+  // Темп, который применён (или к которому едет транспорт)
+  let tempo = null
+  // Отложенный пересчёт Delay под новый темп
+  let retime = null
 
   // ---------- Статусы инструментов (для индикатора загрузки) ----------
 
@@ -195,7 +202,7 @@ export function createEngine() {
   // Экземпляр эффекта и посылы в него от голосов (см. graph.js)
 
   function addInstance(key, type, settings) {
-    const effect = createEffect(type, settings)
+    const effect = createEffect(type, settings, tempo ?? TEMPO.default)
     effect.output.connect(master)
     instances.set(key, effect)
   }
@@ -253,6 +260,29 @@ export function createEngine() {
     return { instances: [...instances.keys()], taps: [...taps.keys()] }
   }
 
+  // ---------- Темп ----------
+
+  // Ноты и такты стоят в тиках, поэтому мелодия сама идёт за темпом
+  // транспорта, а высота нот не меняется. Во время игры темп доезжает
+  // плавно; Delay переставляет время эха одним скачком, когда темп
+  // доехал (плавный сдвиг времени задержки слышен как свист)
+  function setTempo(bpm) {
+    if (bpm === tempo) return
+    tempo = bpm
+    const transport = Tone.getTransport()
+
+    clearTimeout(retime)
+    const retimeAll = () => instances.forEach((fx) => fx.setTempo(bpm))
+
+    if (transport.state === 'started') {
+      transport.bpm.rampTo(bpm, TEMPO_RAMP_SECONDS)
+      retime = setTimeout(retimeAll, TEMPO_RAMP_SECONDS * 1000)
+    } else {
+      transport.bpm.value = bpm
+      retimeAll()
+    }
+  }
+
   // ---------- Синхронизация с состоянием ядра ----------
 
   function update(state) {
@@ -274,6 +304,7 @@ export function createEngine() {
       }
     })
 
+    setTempo(state.tempo)
     syncGraph(state)
   }
 

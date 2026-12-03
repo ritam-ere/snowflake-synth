@@ -8,6 +8,7 @@ import {
   defaultSettings,
   normalizeParam
 } from './effects.js'
+import { TEMPO, clampTempo } from './tempo.js'
 import { VOICES, VOICE_IDS, normalizeVoiceSetting } from './voices.js'
 
 export const MAX_NODES = 12
@@ -31,6 +32,8 @@ export function createInitialState() {
   })
 
   return {
+    // Темп мелодии, BPM (60–140)
+    tempo: TEMPO.default,
     voices,
     nodes: {
       n1: createNode('n1', 'vibrato'),
@@ -278,6 +281,19 @@ function deleteSelected(state) {
   return setEditing(deleteNodes(state, state.ui.selected), false)
 }
 
+// Темп: целое число BPM в пределах 60–140 (core/tempo.js)
+function setTempo(state, bpm) {
+  const tempo = clampTempo(bpm)
+  if (tempo === null || tempo === state.tempo) return state
+  return { ...state, tempo }
+}
+
+// Клавиши − и =: темп на шаг медленнее / быстрее
+function nudgeTempo(state, by) {
+  if (typeof by !== 'number') return state
+  return setTempo(state, state.tempo + by)
+}
+
 // Reset All: на поле не остаётся ни одного эффекта — чистый звук.
 // Голоса и их настройки не меняются; новые ноды снова ложатся
 // с первой колонки. Режим Edit после сброса выключается
@@ -295,6 +311,10 @@ function change(state, property, value) {
   if (!Array.isArray(property)) return state
 
   const [root, id, key, param] = property
+
+  if (root === 'tempo' && property.length === 1) {
+    return setTempo(state, value)
+  }
 
   if (root === 'voices' && property.length === 3) {
     return setVoice(state, id, key, value)
@@ -337,6 +357,10 @@ export function reducer(state, action) {
       return deleteSelected(state)
     case 'RESET_NODES':
       return resetNodes(state)
+    case 'SET_TEMPO':
+      return setTempo(state, action.bpm)
+    case 'NUDGE_TEMPO':
+      return nudgeTempo(state, action.by)
     default:
       return state
   }

@@ -92,6 +92,30 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleEditKeys)
   }, [editing])
 
+  // Темп с клавиатуры: − медленнее, = быстрее (по физическим клавишам,
+  // поэтому работает и в русской раскладке). Удержание повторяет шаг
+  useEffect(() => {
+    const STEPS = {
+      Minus: -1,
+      NumpadSubtract: -1,
+      Equal: 1,
+      NumpadAdd: 1
+    }
+    function handleTempoKeys(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const by = STEPS[event.code]
+      if (!by) return
+      const typing = event.target.closest?.(
+        'input, textarea, select, [contenteditable], [role="listbox"]'
+      )
+      if (typing) return
+      event.preventDefault()
+      dispatch({ type: 'NUDGE_TEMPO', by })
+    }
+    window.addEventListener('keydown', handleTempoKeys)
+    return () => window.removeEventListener('keydown', handleTempoKeys)
+  }, [])
+
   // Вызывается прямо в обработчике жеста: Tone.start() внутри
   // должен успеть выполниться, пока жест «свежий» (важно для Safari)
   const started = useRef(false)

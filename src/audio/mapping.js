@@ -1,6 +1,8 @@
 // Перевод параметров эффекта из состояния ядра в значения Tone.js
 // (таблица раздела 9 ТЗ). Чистые функции без звука — их проверяют тесты.
 
+import { TEMPO, noteSeconds } from '../core/tempo.js'
+
 // Reverb: Decay 0–1 → roomSize 0.2–0.93
 export function reverbRoomSize(decay) {
   return 0.2 + decay * 0.73
@@ -57,13 +59,18 @@ export function sendGain(mix) {
 }
 
 // Сколько звучит хвост эффекта после отключения, в секундах
-export function tailSeconds(type, settings) {
+export function tailSeconds(type, settings, bpm = TEMPO.default) {
   if (type === 'reverb') return 1 + settings.decay * 3
   if (type === 'delay') {
     // эхо затухает до −60 дБ: feedback^n = 0.001
     const repeats =
       Math.log(0.001) / Math.log(Math.max(settings.feedback, 0.01))
-    return Math.min(12, 1.5 * Math.ceil(repeats) + 0.5)
+    // Один повтор — самое длинное из двух времён при текущем темпе
+    const period = Math.max(
+      noteSeconds(settings.timeL ?? '2n', bpm),
+      noteSeconds(settings.timeR ?? '2n', bpm)
+    )
+    return Math.min(16, period * Math.ceil(repeats) + 0.5)
   }
   return 0.5
 }

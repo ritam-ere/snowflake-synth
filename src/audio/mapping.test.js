@@ -53,7 +53,16 @@ describe('хвост после отключения', () => {
     const short = tailSeconds('delay', { feedback: 0.1 })
     const long = tailSeconds('delay', { feedback: 0.85 })
     expect(long).toBeGreaterThan(short)
-    expect(long).toBeLessThanOrEqual(12)
+    expect(long).toBeLessThanOrEqual(16)
+  })
+
+  test('при медленном темпе эхо дольше: хвост ждёт его целиком', () => {
+    // Feedback 0.1: эхо затихает за 3 повтора; самое длинное время — 1/2
+    const settings = { feedback: 0.1, timeL: '2n', timeR: '4n' }
+    // 3 повтора по 2 с при 60 BPM + запас 0.5 с
+    expect(tailSeconds('delay', settings, 60)).toBeCloseTo(6.5)
+    // 3 повтора по 0.857 с при 140 BPM
+    expect(tailSeconds('delay', settings, 140)).toBeCloseTo(3.07, 1)
   })
 
   test('реверберация зависит от Decay, остальные — коротко', () => {
