@@ -280,7 +280,12 @@ export default function App() {
           handleSurprise={surprise}
         />
       </div>
-      <LinkLayer chains={voiceChains} drag={drag} voice={state.ui.openVoice} />
+      <LinkLayer
+        chains={voiceChains}
+        drag={drag}
+        voice={state.ui.openVoice}
+        tempo={state.tempo}
+      />
       <StartOverlay status={audio} handleStart={startAudio} />
     </main>
   )

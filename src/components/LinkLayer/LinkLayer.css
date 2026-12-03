@@ -29,22 +29,60 @@
   --link-color: var(--white-20);
 }
 
-.LinkLayer-curve {
+/* Лента-серпантин (5.6): основа цвета голоса и косые полоски поверх */
+.LinkLayer {
+  --ribbon-stripe: rgba(255, 255, 255, 0.5);
+}
+
+/* На белой протягиваемой цепочке полоски тёмные */
+.LinkLayer-chain {
+  --ribbon-stripe: rgba(0, 47, 54, 0.45);
+}
+
+.Ribbon {
+  animation: ribbon-in var(--voice-duration) linear;
+}
+
+@keyframes ribbon-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.Ribbon-base {
   fill: none;
   stroke: var(--link-color);
-  stroke-width: 3;
+  stroke-width: 6;
   stroke-linecap: round;
 }
 
-/* Линии режима связей тоньше протягиваемой связи */
-.LinkLayer-curve.is-line {
-  stroke-width: 2;
-  animation: link-lines var(--voice-duration) linear;
+/* Пряди: пунктир 5 + 7 = 12 px; у соседней пряди он сдвинут на 2 px,
+   и штрихи складываются в косые полоски. Сдвиг — отрицательной задержкой
+   анимации, поэтому полоски бегут все вместе */
+.Ribbon-stripe {
+  fill: none;
+  stroke: var(--ribbon-stripe);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  animation: ribbon-run var(--ribbon-period, 0.375s) linear infinite;
+  animation-delay: calc(var(--ribbon-period, 0.375s) * var(--strand) / -6);
 }
 
-@keyframes link-lines {
+/* Отрицательный сдвиг пунктира ведёт штрихи к концу ленты — туда, куда
+   идёт звук */
+@keyframes ribbon-run {
   from {
-    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Ribbon-stripe {
+    animation-play-state: paused;
   }
 }
 
