@@ -2,6 +2,8 @@
 // Контролы меняют состояние через редьюсер ядра и передают его движку —
 // так же будет работать настоящий интерфейс.
 
+import * as Tone from 'tone'
+
 import { createEngine } from './audio/engine.js'
 import { EFFECTS, EFFECT_TYPES } from './core/effects.js'
 import {
@@ -11,6 +13,7 @@ import {
   nodeCount,
   reducer
 } from './core/state.js'
+import { SAMPLER_IDS, SAMPLER_SOUNDS } from './core/sampler.js'
 import { INSTRUMENT_LABELS, VOICE_IDS, VOICES } from './core/voices.js'
 
 let state = createInitialState()
@@ -285,6 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
   add.addEventListener('click', handleEffectClick)
   engine.onStatus(renderLabels)
   setInterval(renderLinks, 500)
+  renderSampler()
 
   button.addEventListener('click', async () => {
     if (engine.isPlaying()) {
@@ -311,3 +315,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
   tick()
 })
+
+// Звуки сэмплера (задача 3.1): каждый удар — новый Player, чтобы удары
+// могли накладываться; срез тишины (offset) и громкость (gainDb) — из
+// core/sampler.js
+const samplerBuffers = {}
+
+async function playSampler(id) {
+  await Tone.start()
+  const sound = SAMPLER_SOUNDS[id]
+  if (!samplerBuffers[id]) {
+    samplerBuffers[id] = new Tone.ToneAudioBuffer(`samples/${sound.file}`)
+    await Tone.loaded()
+  }
+  const player = new Tone.Player(samplerBuffers[id]).toDestination()
+  player.volume.value = sound.gainDb
+  player.onstop = () => player.dispose()
+  player.start(Tone.now(), sound.offset)
+}
+
+function renderSampler() {
+  const row = document.getElementById('sampler')
+  if (!row) return
+  SAMPLER_IDS.forEach((id) => {
+    const button = document.createElement('button')
+    button.className = 'add text-label'
+    button.textContent = SAMPLER_SOUNDS[id].label
+    button.addEventListener('click', () => playSampler(id))
+    row.append(button)
+  })
+}
