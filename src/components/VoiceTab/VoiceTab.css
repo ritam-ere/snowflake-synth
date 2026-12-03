@@ -1,5 +1,7 @@
 .VoiceTab {
   position: relative;
+  /* Размер названия голоса считается от ширины плашки (см. VoiceTab-name) */
+  container-type: inline-size;
   flex: 1 1 0;
   min-width: 0;
   height: var(--voice-height);
@@ -51,6 +53,10 @@
 }
 
 .VoiceTab-name {
+  /* С плашкой сэмплера голоса стали уже: на узком окне название
+     уменьшается, чтобы влезть целиком («extra» ≈ 2.3 своего кегля
+     в ширину, берём 2.4 с запасом), но не крупнее кегля из макета */
+  font-size: clamp(48px, calc((100cqi - 44px) / 2.4), var(--text-voice-size));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

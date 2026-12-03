@@ -8,6 +8,7 @@ import { VOICE_IDS } from '../../core/voices.js'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
 import useLinkDrag from '../LinkLayer/useLinkDrag.js'
 import NodeSpace from '../NodeSpace/NodeSpace.jsx'
+import SamplerTab from '../SamplerTab/SamplerTab.jsx'
 import SnowflakePanel from '../SnowflakePanel/SnowflakePanel.jsx'
 import StartOverlay from '../StartOverlay/StartOverlay.jsx'
 import VoiceTab from '../VoiceTab/VoiceTab.jsx'
@@ -120,6 +121,41 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleTempoKeys)
   }, [])
 
+  // Сэмплер с клавиатуры: пробел — удар, удержание — восьмые. Пробел не
+  // должен заодно нажимать кнопку в фокусе и прокручивать страницу; в
+  // полях и открытых списках он работает как обычно
+  useEffect(() => {
+    function isTyping(event) {
+      return event.target.closest?.(
+        'input, textarea, select, [contenteditable], [role="listbox"], [aria-haspopup]'
+      )
+    }
+    function handleDown(event) {
+      if (event.code !== 'Space') return
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event)) {
+        return
+      }
+      event.preventDefault()
+      if (!event.repeat) engine.current.samplerPress('key')
+    }
+    function handleUp(event) {
+      if (event.code !== 'Space') return
+      if (!isTyping(event)) event.preventDefault()
+      engine.current.samplerRelease('key')
+    }
+    function handleBlur() {
+      engine.current.samplerRelease('key')
+    }
+    window.addEventListener('keydown', handleDown)
+    window.addEventListener('keyup', handleUp)
+    window.addEventListener('blur', handleBlur)
+    return () => {
+      window.removeEventListener('keydown', handleDown)
+      window.removeEventListener('keyup', handleUp)
+      window.removeEventListener('blur', handleBlur)
+    }
+  }, [])
+
   // Вызывается прямо в обработчике жеста: Tone.start() внутри
   // должен успеть выполниться, пока жест «свежий» (важно для Safari)
   const started = useRef(false)
@@ -191,6 +227,7 @@ export default function App() {
               linking={drag?.voice === id}
             />
           ))}
+          <SamplerTab engine={engine.current} />
         </div>
 
         <NodeSpace
