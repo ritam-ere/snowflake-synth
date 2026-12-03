@@ -1,0 +1,95 @@
+/* Плашка сэмплера: 150 × 160, волнистая «подушка» со звёздочкой */
+.SamplerTab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: var(--voice-height);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--sampler-star);
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.SamplerTab-shape {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.SamplerTab-shape path {
+  fill: var(--sampler-fill);
+  stroke: var(--white-10);
+  stroke-width: 1;
+  transition: fill 120ms linear;
+}
+
+.SamplerTab:hover .SamplerTab-shape path {
+  fill: var(--sampler-fill-hover);
+}
+
+.SamplerTab:active .SamplerTab-shape path {
+  fill: var(--sampler-fill-active);
+}
+
+.SamplerTab:focus-visible .SamplerTab-shape path {
+  stroke: var(--white-60);
+  stroke-width: 2;
+}
+
+/* Звёздочка: в покое розовая и ровная, на ударе — свой угол и цвет */
+.SamplerTab-star {
+  position: relative;
+  overflow: visible;
+  transition:
+    transform 260ms cubic-bezier(0.3, 0, 0.2, 1),
+    color 260ms linear;
+}
+
+/* «*» тем же шрифтом и начертанием, что названия голосов */
+.SamplerTab-glyph {
+  fill: currentColor;
+  font-family: var(--font-family);
+  font-weight: var(--text-voice-weight);
+}
+
+.SamplerTab-star.is-hit {
+  transition:
+    transform 70ms ease-out,
+    color 40ms linear;
+}
+
+.SamplerTab-star.is-scissors {
+  color: var(--sampler-scissors);
+  transform: rotate(15deg) scale(1.12);
+}
+
+.SamplerTab-star.is-paper {
+  color: var(--sampler-paper);
+  transform: rotate(30deg) scale(1.12);
+}
+
+.SamplerTab-star.is-glass {
+  color: var(--sampler-glass);
+  transform: rotate(45deg) scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SamplerTab-star,
+  .SamplerTab-star.is-hit {
+    transition: color 60ms linear;
+  }
+
+  .SamplerTab-star.is-scissors,
+  .SamplerTab-star.is-paper,
+  .SamplerTab-star.is-glass {
+    transform: none;
+  }
+}

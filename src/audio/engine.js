@@ -16,6 +16,7 @@ import {
   endNode
 } from './graph.js'
 import { createInstrument } from './instruments.js'
+import { createSampler } from './sampler.js'
 
 import leadMidiUrl from '../data/midi/lead.mid'
 import bassMidiUrl from '../data/midi/bass.mid'
@@ -65,6 +66,9 @@ export function createEngine() {
   let tempo = null
   // Отложенный пересчёт Delay под новый темп
   let retime = null
+  // Сэмплер (задача 3.2) и подписчики на его удары (знак на плашке)
+  let sampler = null
+  const hitListeners = new Set()
 
   // ---------- Статусы инструментов (для индикатора загрузки) ----------
 
@@ -107,6 +111,16 @@ export function createEngine() {
   async function build(state) {
     master = new Tone.Limiter(-1).toDestination()
     bus = new Tone.Gain(Tone.dbToGain(OUTPUT_GAIN_DB)).connect(master)
+
+    sampler = createSampler({
+      output: bus,
+      getTempo: () => tempo ?? TEMPO.default,
+      onHit: (id) => hitListeners.forEach((listener) => listener(id))
+    })
+    // Сэмплер не должен ломать запуск мелодии: без него просто нет ударов
+    const samplerLoaded = sampler.load().catch((error) => {
+      console.error('Сэмплер не загрузился', error)
+    })
     meter = new Tone.Meter({ normalRange: true, smoothing: 0.8 })
     master.connect(meter)
 
@@ -163,7 +177,7 @@ export function createEngine() {
       return loaded.then(() => setStatus(id, 'ready'))
     })
 
-    await Promise.all(loads)
+    await Promise.all([...loads, samplerLoaded])
   }
 
   function load(state) {
@@ -380,6 +394,27 @@ export function createEngine() {
     return transport.getTicksAtTime(Tone.immediate()) / transport.PPQ
   }
 
+  // ---------- Сэмплер ----------
+  // До загрузки звука нажатия ничего не делают
+
+  function samplerPress(source) {
+    sampler?.press(source)
+  }
+
+  function samplerRelease(source) {
+    sampler?.release(source)
+  }
+
+  function samplerTap() {
+    sampler?.tap()
+  }
+
+  // Слушатель получает id звука в момент удара
+  function onSamplerHit(listener) {
+    hitListeners.add(listener)
+    return () => hitListeners.delete(listener)
+  }
+
   // Уровень на выходе 0–1 (для индикатора)
   function level() {
     return meter ? meter.getValue() : 0
@@ -397,6 +432,10 @@ export function createEngine() {
     position,
     beats,
     level,
+    samplerPress,
+    samplerRelease,
+    samplerTap,
+    onSamplerHit,
     voices
   }
 }

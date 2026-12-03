@@ -11,6 +11,16 @@
   --voice-extra: #9bb700;
   --voice-extra-dark: #677a00; /* в макете не задан — затемнение по аналогии с lead */
 
+  /* Сэмплер (задача 3.2): плашка и цвета звёздочки на ударе.
+     Временные — по макету палитра придёт в M5 */
+  --sampler-fill: #1d2433;
+  --sampler-fill-hover: #252e41;
+  --sampler-fill-active: #2d384f;
+  --sampler-star: #ff5fcf;
+  --sampler-scissors: #ffd23f;
+  --sampler-paper: #ffffff;
+  --sampler-glass: #4fe3ff;
+
   /* Белый с прозрачностью */
   --white-2: rgba(255, 255, 255, 0.02);
   --white-4: rgba(255, 255, 255, 0.04);

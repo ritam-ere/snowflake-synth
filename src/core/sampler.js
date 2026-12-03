@@ -69,3 +69,12 @@ export function inFMajor(midi) {
   const pitchClass = ((Math.round(midi) % 12) + 12) % 12
   return F_MAJOR.includes(pitchClass)
 }
+
+// Следующий звук сэмплера (задача 3.2): случайный из трёх, но не тот же,
+// что прозвучал последним, — при удержании выходит маленький ритм, а не
+// пулемёт. random — функция 0–1, в тестах подставляется своя
+export function nextSound(last, random = Math.random) {
+  const pool = SAMPLER_IDS.filter((id) => id !== last)
+  const index = Math.min(pool.length - 1, Math.floor(random() * pool.length))
+  return pool[index]
+}
