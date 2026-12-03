@@ -8,6 +8,18 @@ export function reverbRoomSize(decay) {
   return 0.2 + decay * 0.73
 }
 
+// Reverb — схема JCReverb (Tone.js): три allpass-фильтра и четыре
+// гребенчатых фильтра с обратной связью. Задержки и базовые резонансы
+// гребёнок — как в Tone; Room Size добавляет к резонансу от −0.733 до
+// +0.197 (Scale в JCReverb). Обратная связь всегда меньше 1 — звук не
+// разгоняется сам от себя
+export const COMB_DELAYS = [1687, 1601, 2053, 2251].map((n) => n / 25000)
+const COMB_RESONANCES = [0.773, 0.802, 0.753, 0.733]
+
+export function combFeedbacks(roomSize) {
+  return COMB_RESONANCES.map((base) => base - 0.733 + roomSize * 0.93)
+}
+
 // Distortion: Drive 0–1 → distortion 0.05–0.8
 export function distortionAmount(drive) {
   return 0.05 + drive * 0.75
