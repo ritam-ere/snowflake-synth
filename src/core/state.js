@@ -8,6 +8,7 @@ import {
   defaultSettings,
   normalizeParam
 } from './effects.js'
+import { canChain, isChained } from './chains.js'
 import { TEMPO, clampTempo } from './tempo.js'
 import { VOICES, VOICE_IDS, normalizeVoiceSetting } from './voices.js'
 
@@ -50,6 +51,8 @@ export function createInitialState() {
       { voice: 'bass', node: 'n3' },
       { voice: 'extra', node: 'n4' }
     ],
+    // Цепочки эффект → эффект (core/chains.js); на старте их нет
+    chains: [],
     layout: {
       panelOpen: true,
       columns: [['n1'], ['n2'], ['n3'], ['n4']],
@@ -153,6 +156,21 @@ function unlink(state, voice, nodeId) {
   return {
     ...state,
     links: state.links.filter((l) => !(l.voice === voice && l.node === nodeId))
+  }
+}
+
+// Цепочка эффект → эффект: только если не сам с собой, не повтор и не
+// замыкает круг (core/chains.js)
+function chain(state, from, to) {
+  if (!canChain(state, from, to)) return state
+  return { ...state, chains: [...state.chains, { from, to }] }
+}
+
+function unchain(state, from, to) {
+  if (!isChained(state, from, to)) return state
+  return {
+    ...state,
+    chains: state.chains.filter((c) => !(c.from === from && c.to === to))
   }
 }
 
@@ -264,6 +282,8 @@ function deleteNodes(state, nodeIds) {
     ...state,
     nodes,
     links: state.links.filter((l) => !gone.has(l.node)),
+    // Цепочка через удалённый эффект рвётся: соседи не соединяются сами
+    chains: state.chains.filter((c) => !gone.has(c.from) && !gone.has(c.to)),
     layout: {
       ...state.layout,
       columns: state.layout.columns.map((c) => c.filter((id) => !gone.has(id)))
@@ -337,6 +357,10 @@ export function reducer(state, action) {
       return link(state, action.voice, action.nodeId)
     case 'UNLINK':
       return unlink(state, action.voice, action.nodeId)
+    case 'CHAIN':
+      return chain(state, action.from, action.to)
+    case 'UNCHAIN':
+      return unchain(state, action.from, action.to)
     case 'SET_PARAM':
       return setParam(state, action.nodeId, action.param, action.value)
     case 'SET_VOICE':
