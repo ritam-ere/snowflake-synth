@@ -6,7 +6,7 @@
   min-width: 0;
   height: var(--voice-height);
   background: var(--voice-plate);
-  border: var(--border);
+  /* Без обводки: в макете плашки голосов — сплошная заливка */
   border-radius: var(--radius-card);
   /* Обводка поинтеров кнобов и полосок — цвет голоса */
   --knob-outline: var(--voice-plate);
@@ -132,18 +132,22 @@
   background: var(--voice-dark);
 }
 
-/* Точка сидит на нижнем крае; при наведении на низ — «+» 32px */
+/* Точка сидит центром ровно на нижнем крае плашки, как в макете;
+   при наведении на низ — «+» 32px. Контейнер высотой с саму точку
+   (10px + кольцо 4px с двух сторон), иначе точка поднимается */
 .VoiceTab-dot {
   position: absolute;
-  bottom: -9px;
+  bottom: calc(-1 * (var(--dot-size) / 2 + 4px));
   left: 50%;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--dot-size) + 8px);
   transform: translateX(-50%);
 }
 
 .VoiceTab-dot-add {
   display: none;
-  margin-bottom: -11px;
 }
 
 /* «+» — яркого цвета голоса: у тёмной плашки bass затемнение
