@@ -1,14 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React from 'react'
 
-import { linkPath } from './linkPath.js'
+import Ribbon from './Ribbon.jsx'
+import useRibbons from './useRibbons.js'
 
-// Линии цепочек эффект → эффект (задача 2.3) в режиме связей: цветом
+// Ленты цепочек эффект → эффект (задачи 2.3, 5.6) в режиме связей: цветом
 // открытого голоса, только по цепочкам, через которые он проходит. Идут
 // от выхода карточки (справа внизу) к белой точке входа у карточки-цели.
-//
-// Как и LinkLines, координаты читаются из DOM на каждом кадре, поэтому
-// линии не отстают при прокрутке поля, перетаскивании нод и ресайзе.
-// Если один из концов прокручен за край поля, линия не рисуется.
+// Если один из концов прокручен за край поля, лента не рисуется.
 
 function measure(chains) {
   const space = document.querySelector('.NodeSpace-columns')
@@ -28,38 +26,24 @@ function measure(chains) {
       const end = { x: i.left + i.width / 2, y: i.top + i.height / 2 }
       if (!inside(start) || !inside(end)) return null
 
-      return { key: `${from}>${to}`, d: linkPath(start, end) }
+      return { key: `${from}>${to}`, from: start, to: end }
     })
     .filter(Boolean)
 }
 
 export default function ChainLines({ chains }) {
-  const [lines, setLines] = useState([])
-  const last = useRef('')
-  const latest = useRef(chains)
-  latest.current = chains
-
-  useEffect(() => {
-    let frame
-
-    function tick() {
-      const next = measure(latest.current)
-      const key = next.map((line) => line.d).join('|')
-      if (key !== last.current) {
-        last.current = key
-        setLines(next)
-      }
-      frame = requestAnimationFrame(tick)
-    }
-
-    tick()
-    return () => cancelAnimationFrame(frame)
-  }, [])
+  const ribbons = useRibbons(() => measure(chains))
 
   return (
     <g className="ChainLines">
-      {lines.map((line) => (
-        <path key={line.key} className="LinkLayer-curve is-line" d={line.d} />
+      {ribbons.map((ribbon) => (
+        <Ribbon
+          key={ribbon.key}
+          from={ribbon.from}
+          c1={ribbon.c1}
+          c2={ribbon.c2}
+          to={ribbon.to}
+        />
       ))}
     </g>
   )
