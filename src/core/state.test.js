@@ -326,7 +326,7 @@ describe('Параметры эффектов', () => {
   test('то же значение — состояние не пересоздаётся', () => {
     const s = fresh()
     expect(
-      reducer(s, { type: 'SET_PARAM', nodeId: 'n3', param: 'mix', value: 0.4 })
+      reducer(s, { type: 'SET_PARAM', nodeId: 'n3', param: 'mix', value: 0.6 })
     ).toBe(s)
   })
 

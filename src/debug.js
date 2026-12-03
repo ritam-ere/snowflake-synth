@@ -212,8 +212,8 @@ function renderLinks() {
   })
   const count = document.getElementById('instances')
   if (count) {
-    const { instances, taps } = engine.graphInfo()
-    count.textContent = `${instances.length} эффектов, ${taps.length} посылов`
+    const { instances, edges } = engine.graphInfo()
+    count.textContent = `${instances.length} эффектов, ${edges.length} проводов`
   }
 }
 

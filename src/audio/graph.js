@@ -1,51 +1,94 @@
-// Синхронизация аудиографа с состоянием ядра (задача 1.5).
-// Чистые функции без звука: по состоянию считают, какие эффекты и посылы
+// Синхронизация аудиографа с состоянием ядра (задачи 1.5 и 2.2).
+// Чистые функции без звука: по состоянию считают, какие эффекты и связи
 // нужно создать, обновить и удалить. Их проверяют тесты.
 //
 // Граф из двух частей:
-//   экземпляры — сами эффекты;
-//   посылы — связи «голос → экземпляр» со своим плавным включением.
+//   экземпляры — сами эффекты, по одному на ноду;
+//   связи      — провода между ними со своей громкостью (gain).
 //
-// Настройки принадлежат ноде, поэтому у всех голосов одной ноды они
-// одинаковые. Для линейных эффектов (реверберация, эхо, модуляция,
-// сдвиг высоты) обработать сумму голосов — то же самое, что обработать
-// каждый голос отдельно и сложить. Поэтому такой эффект — один экземпляр
-// на ноду: в 3 раза меньше нагрузки на процессор и никакого треска.
-// Перегруз нелинеен (голоса вместе искажаются иначе, чем по отдельности),
-// поэтому у Distortion свой экземпляр на каждый голос.
+// Звук идёт по связям по очереди: голос → эффект → эффект → выход.
+// Конец провода — голос (voice:lead), эффект (node:n1) или выход (master):
+//   голос без связей звучит прямо в выход, как без эффектов;
+//   голос со связями звучит только через свои эффекты;
+//   эффект без цепочек дальше отдаёт звук в выход.
+// Если звук расходится на несколько веток, каждая получает свою долю
+// (1/N), чтобы громкость не росла; встретившись, ветки снова дают целое.
 //
-// Порядок нод в колонках на звук не влияет: эффекты подключены параллельно.
+// Эффект создаётся, только если до него доходит хоть один голос: напрямую
+// или по цепочке. Голоса, вошедшие в эффект, дальше идут вместе, поэтому
+// и Distortion теперь один на всю сумму голосов.
+// Порядок нод в колонках на звук не влияет — важны только связи.
 
-const PER_VOICE = new Set(['distortion'])
+export const MASTER = 'master'
 
-export function tapKey(nodeId, voice) {
-  return `${nodeId}:${voice}`
+export const voiceEnd = (voice) => `voice:${voice}`
+export const nodeEnd = (nodeId) => `node:${nodeId}`
+
+export function edgeKey(from, to) {
+  return `${from}>${to}`
 }
 
-export function instanceKey(nodeId, voice, type) {
-  return PER_VOICE.has(type) ? tapKey(nodeId, voice) : nodeId
+// Ноды, до которых доходит звук хоть одного голоса
+function soundingNodes(state) {
+  const sounding = new Set()
+  const stack = state.links
+    .filter((l) => state.nodes[l.node])
+    .map((l) => l.node)
+
+  while (stack.length > 0) {
+    const id = stack.pop()
+    if (sounding.has(id)) continue
+    sounding.add(id)
+    state.chains.forEach((c) => {
+      if (c.from === id && state.nodes[c.to]) stack.push(c.to)
+    })
+  }
+
+  return sounding
 }
 
 // Желаемый граф:
-//   instances: ключ экземпляра → { type, settings }
-//   taps:      ключ посыла → { voice, instance }
+//   instances: id ноды → { type, settings }
+//   edges:     ключ связи → { from, to, gain }
 export function desiredGraph(state) {
   const instances = new Map()
-  const taps = new Map()
+  const edges = new Map()
+  const sounding = soundingNodes(state)
 
-  state.links.forEach(({ voice, node: nodeId }) => {
-    const node = state.nodes[nodeId]
-    if (!node) return
+  function fanOut(from, targets) {
+    if (targets.length === 0) {
+      edges.set(edgeKey(from, MASTER), { from, to: MASTER, gain: 1 })
+      return
+    }
+    const gain = 1 / targets.length
+    targets.forEach((to) => edges.set(edgeKey(from, to), { from, to, gain }))
+  }
 
-    const instance = instanceKey(nodeId, voice, node.type)
-    instances.set(instance, { type: node.type, settings: node.settings })
-    taps.set(tapKey(nodeId, voice), { voice, instance })
+  Object.keys(state.voices).forEach((voice) => {
+    const targets = state.links
+      .filter((l) => l.voice === voice && sounding.has(l.node))
+      .map((l) => nodeEnd(l.node))
+    fanOut(voiceEnd(voice), targets)
   })
 
-  return { instances, taps }
+  sounding.forEach((nodeId) => {
+    const node = state.nodes[nodeId]
+    instances.set(nodeId, { type: node.type, settings: node.settings })
+    const targets = state.chains
+      .filter((c) => c.from === nodeId && sounding.has(c.to))
+      .map((c) => nodeEnd(c.to))
+    fanOut(nodeEnd(nodeId), targets)
+  })
+
+  return { instances, edges }
 }
 
-export const EMPTY_GRAPH = { instances: new Map(), taps: new Map() }
+export const EMPTY_GRAPH = { instances: new Map(), edges: new Map() }
+
+// Id ноды, если конец связи — эффект
+export function endNode(end) {
+  return end.startsWith('node:') ? end.slice(5) : null
+}
 
 // Разница между тем, что звучит (applied), и тем, что нужно (desired).
 // Настройки сравниваются по ссылке: редьюсер создаёт новый объект
@@ -54,8 +97,9 @@ export function diffGraph(applied, desired) {
   const addInstances = []
   const updateInstances = []
   const removeInstances = []
-  const addTaps = []
-  const removeTaps = []
+  const addEdges = []
+  const updateEdges = []
+  const removeEdges = []
 
   applied.instances.forEach((current, key) => {
     const next = desired.instances.get(key)
@@ -68,30 +112,28 @@ export function diffGraph(applied, desired) {
     else if (current.settings !== next.settings) updateInstances.push(key)
   })
 
-  // Посыл пересоздаётся, если его экземпляр пересоздаётся
+  // Связь пересоздаётся, если пересоздаётся эффект на одном из её концов
   const recreated = new Set(addInstances)
+  const touchesRecreated = (edge) =>
+    recreated.has(endNode(edge.from)) || recreated.has(endNode(edge.to))
 
-  applied.taps.forEach((current, key) => {
-    const next = desired.taps.get(key)
-    if (
-      !next ||
-      next.instance !== current.instance ||
-      recreated.has(next.instance)
-    ) {
-      removeTaps.push(key)
-    }
+  applied.edges.forEach((current, key) => {
+    const next = desired.edges.get(key)
+    if (!next || touchesRecreated(next)) removeEdges.push(key)
   })
 
-  desired.taps.forEach((next, key) => {
-    const current = applied.taps.get(key)
-    if (
-      !current ||
-      current.instance !== next.instance ||
-      recreated.has(next.instance)
-    ) {
-      addTaps.push(key)
-    }
+  desired.edges.forEach((next, key) => {
+    const current = applied.edges.get(key)
+    if (!current || touchesRecreated(next)) addEdges.push(key)
+    else if (current.gain !== next.gain) updateEdges.push(key)
   })
 
-  return { addInstances, updateInstances, removeInstances, addTaps, removeTaps }
+  return {
+    addInstances,
+    updateInstances,
+    removeInstances,
+    addEdges,
+    updateEdges,
+    removeEdges
+  }
 }

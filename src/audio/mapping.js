@@ -50,12 +50,13 @@ export function delayGains(feedback, pingPong) {
       }
 }
 
-// Mix 0–1 → уровень посыла. Голос звучит целиком всегда, поэтому эффект
-// подаётся с запасом (+6 дБ на максимуме): иначе его почти не слышно
-export const SEND_BOOST = 2
-
-export function sendGain(mix) {
-  return mix * SEND_BOOST
+// Mix 0–1 → доли чистого и обработанного звука внутри эффекта.
+// Mix 0 — звук проходит насквозь чистым, 1 — только обработанный.
+// Равная мощность (как у CrossFade в Tone.js): на середине громкость
+// не проседает
+export function mixGains(mix) {
+  const angle = (mix * Math.PI) / 2
+  return { dry: Math.cos(angle), wet: Math.sin(angle) }
 }
 
 // Сколько звучит хвост эффекта после отключения, в секундах
