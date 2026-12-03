@@ -12,6 +12,7 @@ import SamplerTab from '../SamplerTab/SamplerTab.jsx'
 import SnowflakePanel from '../SnowflakePanel/SnowflakePanel.jsx'
 import StartOverlay from '../StartOverlay/StartOverlay.jsx'
 import VoiceTab from '../VoiceTab/VoiceTab.jsx'
+import { CELL, LINE, matLayout } from './matLayout.js'
 import { loadPanelOpen, savePanelOpen } from './storage.js'
 import useSurprise from './useSurprise.js'
 
@@ -27,6 +28,30 @@ export default function App() {
 
   const panelOpen = state.layout.panelOpen
   useEffect(() => savePanelOpen(panelOpen), [panelOpen])
+
+  // Коврик (задача 5.2): поле — целое число клеток, остаток уходит во
+  // внешний отступ справа и снизу (matLayout.js). Размер клетки можно
+  // временно задать в адресе, чтобы сравнить варианты: ?cell=40
+  const cell = Number(new URLSearchParams(window.location.search).get('cell'))
+  const cellSize = cell >= 16 && cell <= 96 ? cell : CELL
+  const [screen, setScreen] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight
+  }))
+  useEffect(() => {
+    function handleResize() {
+      setScreen({ width: window.innerWidth, height: window.innerHeight })
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+  const mat = matLayout(screen.width, screen.height, panelOpen, cellSize, LINE)
+  const matStyle = {
+    '--cell': `${cellSize}px`,
+    '--mat-line-width': `${LINE}px`,
+    '--snap-x': `${mat.snapX}px`,
+    '--snap-y': `${mat.snapY}px`
+  }
 
   // Звук: движок читает состояние ядра и пересобирает аудиограф
   // при каждом изменении. Браузер разрешает звук только после жеста
@@ -217,11 +242,13 @@ export default function App() {
   }
 
   return (
-    <main className="App">
+    <main className="App" style={matStyle}>
       <SnowflakePanel
         state={state}
         engine={engine.current}
         open={panelOpen}
+        cell={cellSize}
+        line={LINE}
         handleToggle={() => dispatch({ type: 'SET_PANEL', open: !panelOpen })}
       />
 

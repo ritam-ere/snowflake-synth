@@ -1,0 +1,29 @@
+/* Разметка левой панели — угол коврика (задача 5.2). Лежит под
+   снегопадом и кнопкой, указатель не перехватывает */
+.MatRuler {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.MatRuler svg {
+  display: block;
+}
+
+.MatRuler-tick {
+  stroke: var(--mat-mark);
+  stroke-width: var(--mat-line-width, 2px);
+}
+
+.MatRuler-number {
+  fill: var(--mat-mark);
+}
+
+.MatRuler-diagonal line {
+  stroke: var(--mat-line);
+  stroke-width: var(--mat-line-width, 2px);
+}
+
+.MatRuler-angle {
+  fill: var(--mat-mark-faint);
+}

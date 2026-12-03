@@ -7,6 +7,9 @@
   min-width: 1024px;
   min-height: 640px;
   padding: var(--screen-padding);
+  /* Остаток меньше клетки — сюда, чтобы поле было целым числом клеток */
+  padding-right: calc(var(--screen-padding) + var(--snap-x, 0px));
+  padding-bottom: calc(var(--screen-padding) + var(--snap-y, 0px));
 }
 
 .App-music {
