@@ -4,7 +4,7 @@
   flex: none;
   width: 224px;
   height: var(--button-size);
-  background: var(--white-4);
+  background: var(--button);
   border: var(--border);
   border-radius: var(--radius-card);
   overflow: hidden;
