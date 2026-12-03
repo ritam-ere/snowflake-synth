@@ -11,10 +11,12 @@ import React, { useEffect, useRef } from 'react'
 // На каждый удар звёздочка на долю секунды поворачивается на свой угол и
 // окрашивается в цвет звука; класс ставится прямо в DOM, без перерисовки.
 
-const W = 112
+// Размеры по эскизу: плашка ~150 px при экране 1280, стороны заметно
+// прогнуты внутрь, углы торчат, как у подушки
+const W = 150
 const H = 160
-const CORNER = 26
-const BOW = 9 // насколько стороны прогибаются внутрь
+const CORNER = 30
+const BOW = 18 // насколько стороны прогибаются внутрь
 const HIT_MS = 170
 
 // Подушка: скруглённые углы, стороны прогнуты внутрь
@@ -24,8 +26,9 @@ const SHAPE =
   `Q ${W} ${H} ${W - CORNER} ${H} Q ${W / 2} ${H - BOW} ${CORNER} ${H} ` +
   `Q 0 ${H} 0 ${H - CORNER} Q ${BOW} ${H / 2} 0 ${CORNER} Q 0 0 ${CORNER} 0 Z`
 
-// Звёздочка из шести лучей
+// Звёздочка-цветок из шести толстых лучей с отверстием в середине
 const RAYS = [0, 60, 120]
+const STAR = 64
 
 export default function SamplerTab({ engine }) {
   const star = useRef(null)
@@ -93,21 +96,22 @@ export default function SamplerTab({ engine }) {
       <svg
         className="SamplerTab-star"
         ref={star}
-        width="44"
-        height="44"
-        viewBox="-22 -22 44 44"
+        width={STAR}
+        height={STAR}
+        viewBox="-32 -32 64 64"
         aria-hidden="true"
       >
         {RAYS.map((angle) => (
           <line
             key={angle}
             x1="0"
-            y1="-15"
+            y1="-20"
             x2="0"
-            y2="15"
+            y2="20"
             transform={`rotate(${angle})`}
           />
         ))}
+        <circle className="SamplerTab-hole" r="4.5" />
       </svg>
     </button>
   )
