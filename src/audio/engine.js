@@ -8,7 +8,13 @@ import { loopLengthTicks, midiToEvents, parseMidi } from '../core/midi.js'
 import { TEMPO } from '../core/tempo.js'
 import { VOICE_IDS } from '../core/voices.js'
 import { createEffect } from './effects.js'
-import { EMPTY_GRAPH, desiredGraph, diffGraph } from './graph.js'
+import {
+  EMPTY_GRAPH,
+  MASTER,
+  desiredGraph,
+  diffGraph,
+  endNode
+} from './graph.js'
 import { createInstrument } from './instruments.js'
 
 import leadMidiUrl from '../data/midi/lead.mid'
@@ -22,6 +28,10 @@ const RAMP_SECONDS = 0.05
 // Сколько ждать хвоста старого инструмента перед удалением
 const DISPOSE_DELAY_MS = 3000
 const SILENCE_DB = -80
+// Общий запас громкости перед лимитером. С цепочками эффекты больше не
+// добавляются поверх голоса, и стартовый звук стал примерно на 5 дБ тише,
+// чем в первом модуле; +3 дБ возвращают большую часть (задача 2.2)
+const OUTPUT_GAIN_DB = 3
 // За сколько секунд темп доезжает до нового значения
 const TEMPO_RAMP_SECONDS = 0.5
 
@@ -42,11 +52,13 @@ export function createEngine() {
   const noteListeners = new Set()
   // Звучащие эффекты: ключ экземпляра → эффект
   const instances = new Map()
-  // Посылы голосов в эффекты: ключ посыла → Gain
-  const taps = new Map()
+  // Провода графа (голос / эффект → эффект / выход): ключ → Gain
+  const edges = new Map()
   // Граф, который сейчас применён (см. graph.js)
   let applied = EMPTY_GRAPH
   let master = null
+  // Вход общего выхода: запас громкости → лимитер
+  let bus = null
   let meter = null
   let loading = null
   // Темп, который применён (или к которому едет транспорт)
@@ -94,6 +106,7 @@ export function createEngine() {
 
   async function build(state) {
     master = new Tone.Limiter(-1).toDestination()
+    bus = new Tone.Gain(Tone.dbToGain(OUTPUT_GAIN_DB)).connect(master)
     meter = new Tone.Meter({ normalRange: true, smoothing: 0.8 })
     master.connect(meter)
 
@@ -108,11 +121,12 @@ export function createEngine() {
       const midi = midis[i]
       const settings = state.voices[id]
 
+      // Куда звучит канал (в выход или в эффекты), решает граф
       const channel = new Tone.Channel({
         volume: volumeToDb(settings.volume),
         mute: settings.volume <= 0,
         pan: settings.pan
-      }).connect(master)
+      })
 
       const { instrument, loaded } = createInstrument(settings.instrument)
       instrument.connect(channel)
@@ -198,66 +212,92 @@ export function createEngine() {
     setStatus(id, 'ready')
   }
 
-  // ---------- Эффекты ----------
-  // Экземпляр эффекта и посылы в него от голосов (см. graph.js)
+  // ---------- Эффекты и провода ----------
+  // Экземпляр эффекта и провода между голосами, эффектами и выходом
+  // (см. graph.js). Провод — Gain, который включается и выключается
+  // плавно, без щелчка
 
   function addInstance(key, type, settings) {
-    const effect = createEffect(type, settings, tempo ?? TEMPO.default)
-    effect.output.connect(master)
-    instances.set(key, effect)
+    instances.set(key, createEffect(type, settings, tempo ?? TEMPO.default))
   }
 
-  // Посыл закрывается плавно, хвост доигрывает, затем dispose()
+  // Вход эффекта плавно закрывается, хвост доигрывает, затем dispose().
+  // Промис — когда эффект замолчал совсем
   function removeInstance(key) {
     const effect = instances.get(key)
-    if (!effect) return
+    if (!effect) return Promise.resolve()
     instances.delete(key)
-    effect.fadeOut()
+    return effect.fadeOut()
   }
 
-  // Посыл голоса в эффект включается и выключается плавно, без щелчка
-  function addTap(key, voiceId, instance) {
+  function source(end) {
+    const nodeId = endNode(end)
+    if (nodeId) return instances.get(nodeId).output
+    return voices[end.slice('voice:'.length)].channel
+  }
+
+  function target(end) {
+    if (end === MASTER) return bus
+    return instances.get(endNode(end)).input
+  }
+
+  function addEdge(key, { from, to, gain }) {
     const gate = new Tone.Gain(0)
-    voices[voiceId].channel.connect(gate)
-    gate.connect(instances.get(instance).input)
-    gate.gain.rampTo(1, RAMP_SECONDS)
-    taps.set(key, gate)
+    source(from).connect(gate)
+    gate.connect(target(to))
+    gate.gain.rampTo(gain, RAMP_SECONDS)
+    edges.set(key, gate)
   }
 
-  function removeTap(key) {
-    const gate = taps.get(key)
+  function updateEdge(key, { gain }) {
+    edges.get(key)?.gain.rampTo(gain, RAMP_SECONDS)
+  }
+
+  // Провод убирается из таблицы сразу (на его месте может появиться
+  // новый), а выключается, когда придёт время: сразу или после хвоста
+  function removeEdge(key, after = Promise.resolve()) {
+    const gate = edges.get(key)
     if (!gate) return
-    taps.delete(key)
-    gate.gain.rampTo(0, RAMP_SECONDS)
-    setTimeout(() => gate.dispose(), RAMP_SECONDS * 1000 + 100)
+    edges.delete(key)
+    after.then(() => {
+      gate.gain.rampTo(0, RAMP_SECONDS)
+      setTimeout(() => gate.dispose(), RAMP_SECONDS * 1000 + 100)
+    })
   }
 
-  // Пересобирает эффекты по состоянию: создаёт новые, обновляет
-  // параметры, плавно отключает лишние. Остальное не трогает
+  // Пересобирает граф по состоянию: создаёт новое, обновляет параметры
+  // и доли, плавно отключает лишнее. Остальное не трогает
   function syncGraph(state) {
     const desired = desiredGraph(state)
     const diff = diffGraph(applied, desired)
 
-    diff.removeTaps.forEach(removeTap)
-    diff.removeInstances.forEach(removeInstance)
+    // Удалённый эффект доигрывает хвост в те же провода, по которым
+    // звучал, — их отключаем, только когда он замолчит
+    const fading = new Map()
+    diff.removeInstances.forEach((key) => {
+      fading.set(key, removeInstance(key))
+    })
+    diff.removeEdges.forEach((key) => {
+      const from = endNode(applied.edges.get(key).from)
+      removeEdge(key, fading.get(from))
+    })
+
     diff.addInstances.forEach((key) => {
       const { type, settings } = desired.instances.get(key)
       addInstance(key, type, settings)
     })
-    diff.addTaps.forEach((key) => {
-      const { voice, instance } = desired.taps.get(key)
-      addTap(key, voice, instance)
-    })
+    diff.addEdges.forEach((key) => addEdge(key, desired.edges.get(key)))
     diff.updateInstances.forEach((key) => {
       instances.get(key).set(desired.instances.get(key).settings)
     })
+    diff.updateEdges.forEach((key) => updateEdge(key, desired.edges.get(key)))
 
     applied = desired
   }
 
   // Что звучит сейчас — для debug-страницы и автотестов
   function graphInfo() {
-    return { instances: [...instances.keys()], taps: [...taps.keys()] }
+    return { instances: [...instances.keys()], edges: [...edges.keys()] }
   }
 
   // ---------- Темп ----------

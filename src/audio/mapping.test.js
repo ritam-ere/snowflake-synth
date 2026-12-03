@@ -4,7 +4,7 @@ import {
   delayGains,
   distortionAmount,
   reverbRoomSize,
-  sendGain,
+  mixGains,
   tailSeconds
 } from './mapping.js'
 
@@ -20,9 +20,21 @@ describe('перевод параметров', () => {
     expect(distortionAmount(1)).toBeCloseTo(0.8)
   })
 
-  test('Mix 0 — посыла нет, Mix растёт — посыл растёт', () => {
-    expect(sendGain(0)).toBe(0)
-    expect(sendGain(1)).toBeGreaterThan(sendGain(0.4))
+  test('Mix 0 — только чистый звук, Mix 1 — только обработанный', () => {
+    expect(mixGains(0).dry).toBeCloseTo(1)
+    expect(mixGains(0).wet).toBeCloseTo(0)
+    expect(mixGains(1).dry).toBeCloseTo(0)
+    expect(mixGains(1).wet).toBeCloseTo(1)
+  })
+
+  test('Mix растёт — обработки больше, чистого меньше', () => {
+    expect(mixGains(0.6).wet).toBeGreaterThan(mixGains(0.4).wet)
+    expect(mixGains(0.6).dry).toBeLessThan(mixGains(0.4).dry)
+  })
+
+  test('на середине мощность не проседает', () => {
+    const { dry, wet } = mixGains(0.5)
+    expect(dry * dry + wet * wet).toBeCloseTo(1)
   })
 })
 

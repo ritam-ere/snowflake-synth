@@ -19,9 +19,14 @@ export const COLUMN_GAP = 16
 
 // ---------- Создание ----------
 
-function createNode(id, type) {
-  return { id, type, settings: defaultSettings(type) }
+function createNode(id, type, overrides = {}) {
+  return { id, type, settings: { ...defaultSettings(type), ...overrides } }
 }
+
+// Mix стартовых эффектов. Звук голоса делится между его эффектами, и
+// при Mix 0.4 каждого эффекта в сумме слышно меньше, чем до цепочек;
+// 0.6 возвращает стартовому звуку прежнюю «влажность» (задача 2.2)
+const STARTER_MIX = 0.6
 
 // Стартовое состояние — как в макете Starter:
 // Vibrato → все голоса, Delay → lead + extra, Reverb → bass, Reverb → extra
@@ -37,10 +42,10 @@ export function createInitialState() {
     tempo: TEMPO.default,
     voices,
     nodes: {
-      n1: createNode('n1', 'vibrato'),
-      n2: createNode('n2', 'delay'),
-      n3: createNode('n3', 'reverb'),
-      n4: createNode('n4', 'reverb')
+      n1: createNode('n1', 'vibrato', { mix: STARTER_MIX }),
+      n2: createNode('n2', 'delay', { mix: STARTER_MIX }),
+      n3: createNode('n3', 'reverb', { mix: STARTER_MIX }),
+      n4: createNode('n4', 'reverb', { mix: STARTER_MIX })
     },
     links: [
       { voice: 'lead', node: 'n1' },

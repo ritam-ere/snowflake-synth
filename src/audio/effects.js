@@ -1,10 +1,13 @@
 // Фабрики семи эффектов (раздел 9 ТЗ).
 //
-// Каждый эффект — параллельный посыл: голос звучит целиком всегда,
-// а Mix задаёт, сколько голоса уходит в эффект. Сам эффект работает
-// на 100% wet. Схема одного экземпляра:
+// Эффект стоит в цепочке: весь звук проходит через него, а Mix делит
+// его на чистую и обработанную части (mapping.js → mixGains). Сама
+// обработка работает на 100% wet. Схема одного экземпляра:
 //
-//   канал голоса → send (Gain = Mix) → эффект → output → мастер
+//   input ─┬─ dry (чистый)                     ─┬─ output
+//          └─ wet (обработанный) → обработка  ─┘
+//
+// Что приходит на input и куда уходит output, решает граф (graph.js)
 //
 // createEffect(type, settings, bpm) возвращает
 //   { input, output, set(settings), setTempo(bpm), fadeOut(), dispose() }
@@ -16,7 +19,7 @@ import {
   delayGains,
   distortionAmount,
   reverbRoomSize,
-  sendGain,
+  mixGains,
   tailSeconds
 } from './mapping.js'
 
@@ -28,7 +31,7 @@ function ramp(param, value) {
 }
 
 // ---------- Отдельные эффекты ----------
-// Каждая функция получает вход (send), выход (output), настройки и темп,
+// Каждая функция получает вход обработки (send), выход (output), настройки и темп,
 // строит цепочку между ними и возвращает { set(settings), nodes } и, если
 // эффект зависит от темпа, setTempo(bpm)
 
@@ -274,8 +277,14 @@ export function createEffect(type, settings, bpm = TEMPO.default) {
   const factory = FACTORIES[type]
   if (!factory) throw new Error(`Нет эффекта «${type}»`)
 
-  const send = new Tone.Gain(sendGain(settings.mix))
+  const gains = mixGains(settings.mix)
+  const input = new Tone.Gain(1)
+  const dry = new Tone.Gain(gains.dry)
+  const send = new Tone.Gain(gains.wet)
   const output = new Tone.Gain(1)
+  input.connect(dry)
+  dry.connect(output)
+  input.connect(send)
   const effect = factory(send, output, settings, bpm)
 
   let current = settings
@@ -285,7 +294,9 @@ export function createEffect(type, settings, bpm = TEMPO.default) {
   function set(next) {
     if (disposed) return
     current = next
-    ramp(send.gain, sendGain(next.mix))
+    const levels = mixGains(next.mix)
+    ramp(dry.gain, levels.dry)
+    ramp(send.gain, levels.wet)
     effect.set(next)
   }
 
@@ -295,12 +306,14 @@ export function createEffect(type, settings, bpm = TEMPO.default) {
     effect.setTempo?.(next)
   }
 
-  // Отключение без щелчка: посыл плавно закрывается, хвост
-  // (эхо, реверберация) доигрывает, затем узлы освобождаются
+  // Отключение без щелчка: вход плавно закрывается, хвост
+  // (эхо, реверберация) доигрывает, затем узлы освобождаются.
+  // Промис — когда эффект замолчал совсем (по нему движок отключает
+  // провода, по которым уходил хвост)
   function fadeOut() {
     if (disposed) return Promise.resolve()
 
-    ramp(send.gain, 0)
+    ramp(input.gain, 0)
     const tail = tailSeconds(type, current, tempo)
 
     return new Promise((resolve) => {
@@ -317,8 +330,10 @@ export function createEffect(type, settings, bpm = TEMPO.default) {
   function dispose() {
     if (disposed) return
     disposed = true
-    ;[send, ...effect.nodes, output].forEach((node) => node.dispose())
+    ;[input, dry, send, ...effect.nodes, output].forEach((node) =>
+      node.dispose()
+    )
   }
 
-  return { type, input: send, output, set, setTempo, fadeOut, dispose }
+  return { type, input, output, set, setTempo, fadeOut, dispose }
 }
