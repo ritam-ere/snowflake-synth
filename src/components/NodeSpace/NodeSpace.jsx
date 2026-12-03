@@ -19,21 +19,17 @@ import useNodeDrag from './useNodeDrag.js'
 // Ноды можно переставлять, потянув за бейдж (useNodeDrag).
 // Edit (или F) — режим редактирования: у нод кнопки выбора, внизу
 // Reset All (убрать все эффекты) и Delete (удалить выбранные).
-// Surprise Me (или R) — новые ручки и связи (задача 4.1, core/surprise.js).
+// Surprise Me (или R) — новые ручки, связи и голоса; ручки доезжают до
+// новых значений плавно (задачи 4.1–4.2, App/useSurprise.js).
 // Слева внизу — контрол темпа (Tempo)
-// Число-зерно для сюрприза: случайность живёт здесь, в обработчике
-// нажатия, а редьюсер остаётся чистым
-export function newSeed() {
-  return Math.floor(Math.random() * 2 ** 31)
-}
-
 export default function NodeSpace({
   state,
   drag,
   startChain,
   beats,
   dispatch,
-  handleChange
+  handleChange,
+  handleSurprise
 }) {
   const focusVoice = state.ui.openVoice
   const addCard = useRef(null)
@@ -138,7 +134,7 @@ export default function NodeSpace({
         <Button
           icon="present"
           text="Surprise Me!"
-          handleClick={() => dispatch({ type: 'SURPRISE', seed: newSeed() })}
+          handleClick={handleSurprise}
         />
       </div>
     </section>
