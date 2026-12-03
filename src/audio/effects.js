@@ -19,6 +19,8 @@ import {
   delayGains,
   distortionAmount,
   reverbRoomSize,
+  combFeedbacks,
+  COMB_DELAYS,
   mixGains,
   tailSeconds
 } from './mapping.js'
@@ -35,18 +37,55 @@ function ramp(param, value) {
 // строит цепочку между ними и возвращает { set(settings), nodes } и, если
 // эффект зависит от темпа, setTempo(bpm)
 
+// Reverb по схеме JCReverb из Tone.js, но на встроенных узлах Web Audio.
+// В Tone гребёнки — AudioWorklet на JavaScript, сэмпл за сэмплом: 12
+// таких reverb (48 гребёнок) и цепочка из нескольких reverb подряд
+// перегружали звуковой поток, и страница зависала насовсем. Здесь
+// гребёнка — DelayNode с петлёй обратной связи через Gain, звук тот же.
+//
+//   send → моно ×2 → allpass 347 → 113 → 37 Гц ─┬─ гребёнки 1, 2 → левый
+//                                                └─ гребёнки 3, 4 → правый
 function reverb(send, output, settings) {
-  const fx = new Tone.JCReverb({
-    roomSize: reverbRoomSize(settings.decay),
-    wet: 1
-  })
+  // В JCReverb левый и правый каналы складываются на входе allpass
+  const mono = new Tone.Mono()
+  const sum = new Tone.Gain(2)
+  const allpass = [347, 113, 37].map(
+    (frequency) => new Tone.Filter({ type: 'allpass', frequency, rolloff: -12 })
+  )
+  const merge = new Tone.Merge()
   // JCReverb заметно громче входа — выравниваем с остальными эффектами
   const trim = new Tone.Gain(Tone.dbToGain(-9))
-  send.chain(fx, trim, output)
+
+  const feedbacks = combFeedbacks(reverbRoomSize(settings.decay))
+  const combs = COMB_DELAYS.map((delayTime, i) => {
+    const line = new Tone.Delay({ delayTime, maxDelay: 0.1 })
+    const loop = new Tone.Gain(feedbacks[i])
+    line.connect(loop)
+    loop.connect(line)
+    return { line, loop }
+  })
+
+  send.chain(mono, sum, ...allpass)
+  const last = allpass.at(-1)
+  combs.forEach(({ line }, i) => {
+    last.connect(line)
+    line.connect(merge, 0, i < 2 ? 0 : 1)
+  })
+  merge.chain(trim, output)
 
   return {
-    nodes: [fx, trim],
-    set: (s) => ramp(fx.roomSize, reverbRoomSize(s.decay))
+    nodes: [
+      mono,
+      sum,
+      ...allpass,
+      ...combs.flatMap(({ line, loop }) => [line, loop]),
+      merge,
+      trim
+    ],
+    set: (s) => {
+      const next = combFeedbacks(reverbRoomSize(s.decay))
+      combs.forEach(({ loop }, i) => ramp(loop.gain, next[i]))
+    }
   }
 }
 

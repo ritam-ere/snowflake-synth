@@ -4,6 +4,8 @@ import {
   delayGains,
   distortionAmount,
   reverbRoomSize,
+  combFeedbacks,
+  COMB_DELAYS,
   mixGains,
   tailSeconds
 } from './mapping.js'
@@ -80,5 +82,21 @@ describe('хвост после отключения', () => {
   test('реверберация зависит от Decay, остальные — коротко', () => {
     expect(tailSeconds('reverb', { decay: 1 })).toBe(4)
     expect(tailSeconds('chorus', {})).toBe(0.5)
+  })
+})
+
+describe('гребёнки reverb', () => {
+  test('задержки — как в JCReverb, от 64 до 90 мс', () => {
+    expect(COMB_DELAYS[0]).toBeCloseTo(0.06748)
+    expect(Math.min(...COMB_DELAYS)).toBeGreaterThan(0.06)
+    expect(Math.max(...COMB_DELAYS)).toBeLessThan(0.091)
+  })
+
+  test('обратная связь растёт с Room Size и всегда меньше 1', () => {
+    const small = combFeedbacks(reverbRoomSize(0))
+    const large = combFeedbacks(reverbRoomSize(1))
+    small.forEach((fb, i) => expect(large[i]).toBeGreaterThan(fb))
+    large.forEach((fb) => expect(fb).toBeLessThan(1))
+    small.forEach((fb) => expect(fb).toBeGreaterThan(0))
   })
 })
