@@ -1,0 +1,131 @@
+/* Шредер (задача 5.7). Время одной карточки — 1100 мс
+   (SHRED_MS в shredder.js): щель открывается, карточка уходит в неё,
+   полоски выходят снизу, расходятся и падают */
+
+.Shredder {
+  --shred: 1100ms;
+
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.Shredder-piece {
+  position: absolute;
+}
+
+/* Над щелью. Запас сверху и по бокам — для бейджа и тени карточки */
+.Shredder-top {
+  position: absolute;
+  overflow: hidden;
+  top: -30px;
+  left: -20px;
+  right: -20px;
+  height: calc(var(--h) + 30px);
+}
+
+.Shredder-top > .Shredder-feed {
+  top: 30px;
+  left: 20px;
+}
+
+.Shredder-feed {
+  position: absolute;
+  width: var(--w);
+  animation: shredder-feed var(--shred) var(--delay) both;
+}
+
+/* Внутри снимка карточка ведёт себя как в колонке */
+.Shredder-card > * {
+  transition: none;
+}
+
+/* Под щелью */
+.Shredder-bottom {
+  position: absolute;
+  top: var(--h);
+  left: 0;
+  right: 0;
+}
+
+.Shredder-strip {
+  position: absolute;
+  overflow: hidden;
+  top: 0;
+  height: calc(var(--h) + 14px);
+  transform-origin: 50% 0;
+  animation: shredder-strip var(--shred) var(--delay) both;
+}
+
+.Shredder-strip > .Shredder-feed {
+  top: calc(-1 * var(--h));
+}
+
+/* Щель: тёмная планка шире карточки, как бейдж */
+.Shredder-mouth {
+  position: absolute;
+  top: calc(var(--h) - 4px);
+  left: -10px;
+  right: -10px;
+  height: 8px;
+  background: var(--badge);
+  border-radius: 4px;
+  animation: shredder-mouth var(--shred) var(--delay) both;
+}
+
+@keyframes shredder-mouth {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.8);
+  }
+}
+
+@keyframes shredder-feed {
+  0%,
+  10% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  /* С запасом на бейдж над карточкой: он тоже уходит в щель */
+  70%,
+  100% {
+    transform: translateY(calc(var(--h) + 14px));
+  }
+}
+
+/* Пока карточка идёт в щель, полоски чуть покачиваются; потом
+   отрываются — каждая в свою сторону — и падают */
+@keyframes shredder-strip {
+  0%,
+  10% {
+    transform: none;
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(calc(var(--turn) * 0.25));
+  }
+  70% {
+    transform: translateX(calc(var(--drift) * 0.3))
+      rotate(calc(var(--turn) * 0.4));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate(var(--drift), calc(36px + var(--fall) * 14px))
+      rotate(var(--turn));
+    opacity: 0;
+  }
+}

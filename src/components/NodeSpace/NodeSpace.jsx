@@ -10,6 +10,7 @@ import AddFx from '../AddFx/AddFx.jsx'
 import AddFxPopover from '../AddFxPopover/AddFxPopover.jsx'
 import Button from '../Button/Button.jsx'
 import Fx from '../Fx/Fx.jsx'
+import { shred } from '../Shredder/shredder.js'
 import Tempo from '../Tempo/Tempo.jsx'
 import useNodeDrag from './useNodeDrag.js'
 
@@ -116,12 +117,19 @@ export default function NodeSpace({
           <>
             <Button
               text="Reset All"
-              handleClick={() => dispatch({ type: 'RESET_NODES' })}
+              handleClick={() => {
+                // Карточки — в шредер по очереди, звук выключается сразу
+                shred(columns.flat(), columns)
+                dispatch({ type: 'RESET_NODES' })
+              }}
             />
             <Button
               text={selected.length ? `Delete ${selected.length}` : 'Delete'}
               faint={selected.length === 0}
-              handleClick={() => dispatch({ type: 'DELETE_SELECTED' })}
+              handleClick={() => {
+                shred(selected, columns)
+                dispatch({ type: 'DELETE_SELECTED' })
+              }}
             />
           </>
         )}
