@@ -109,6 +109,54 @@
   box-shadow: 0 0 0 2px var(--link-color);
 }
 
+/* Цель протягиваемой цепочки — белая обводка */
+.Fx.is-link-chain {
+  --link-color: var(--white-60);
+}
+
+/* Сюда цепочку нельзя (круг или такая уже есть) — блеклый пунктир */
+.Fx.is-link-refused {
+  box-shadow: none;
+  outline: 2px dashed var(--white-20);
+  outline-offset: 0;
+}
+
+body.is-linking .Fx.is-link-refused,
+body.is-linking .Fx.is-link-refused * {
+  cursor: not-allowed !important;
+}
+
+/* Отпустили цепочку там, где нельзя: карточка «мотает головой» */
+@keyframes fx-refuse {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  15%,
+  55% {
+    transform: translateX(-9px);
+  }
+
+  35%,
+  75% {
+    transform: translateX(9px);
+  }
+}
+
+.Fx.is-refused {
+  outline: 2px dashed var(--white-60);
+  outline-offset: 0;
+  animation: fx-refuse 520ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Fx.is-refused {
+    animation: none;
+    outline: 2px dashed var(--white-20);
+  }
+}
+
 /* Голос уже подключён к этой ноде — пунктир вместо сплошной */
 .Fx.is-linked-already {
   box-shadow: none;
@@ -147,6 +195,26 @@
 /* Пока тянут новую связь, лампочки не превращаются в «×» */
 body.is-linking .Fx-unlink {
   display: none;
+}
+
+/* Выход карточки: белая точка справа внизу, от неё тянут цепочку */
+.Fx-outlet {
+  position: absolute;
+  right: 24px;
+  bottom: -9px;
+  z-index: 2;
+  display: flex;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 100ms linear;
+}
+
+.Fx-outlet:hover {
+  transform: scale(1.4);
+}
+
+body.is-linking .Fx-outlet {
+  cursor: grabbing;
 }
 
 /* Лампочка остаётся кликабельной целью: зона наведения 18px */

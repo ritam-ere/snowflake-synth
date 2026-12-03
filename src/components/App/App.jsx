@@ -2,6 +2,7 @@ import React, { useEffect, useReducer, useRef, useState } from 'react'
 
 import { createEngine } from '../../audio/engine.js'
 
+import { voicesThrough } from '../../core/chains.js'
 import { createInitialState, reducer } from '../../core/state.js'
 import { VOICE_IDS } from '../../core/voices.js'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
@@ -39,7 +40,10 @@ export default function App() {
   }, [state])
 
   // Протягивание связи голос → нода
-  const { drag, startDrag } = useLinkDrag(dispatch)
+  const { drag, startDrag, startChain } = useLinkDrag(
+    dispatch,
+    () => latest.current
+  )
   useEffect(() => {
     document.body.classList.toggle('is-linking', Boolean(drag))
   }, [drag !== null])
@@ -152,6 +156,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [])
 
+  // Режим связей: цепочки, по которым проходит открытый голос
+  const voiceChains = openVoice
+    ? state.chains.filter((c) =>
+        voicesThrough(state, c.from).includes(openVoice)
+      )
+    : []
+
   function handleChange(property, value) {
     dispatch({ type: 'CHANGE', property, value })
   }
@@ -185,12 +196,13 @@ export default function App() {
         <NodeSpace
           state={state}
           drag={drag}
+          startChain={startChain}
           beats={engine.current.beats}
           dispatch={dispatch}
           handleChange={handleChange}
         />
       </div>
-      <LinkLayer drag={drag} voice={state.ui.openVoice} />
+      <LinkLayer chains={voiceChains} drag={drag} voice={state.ui.openVoice} />
       <StartOverlay status={audio} handleStart={startAudio} />
     </main>
   )

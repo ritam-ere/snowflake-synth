@@ -1,18 +1,28 @@
 import React from 'react'
 
+import { chainsTo, voicesThrough } from '../../core/chains.js'
 import { EFFECTS } from '../../core/effects.js'
 import { voicesOfNode } from '../../core/state.js'
 import Dot from '../Dot/Dot.jsx'
 import FxControls from './FxControls.jsx'
 
 // Нода эффекта (Fx из кита): карточка высотой из кита, бейдж с названием
-// сверху, «лампочки» подключённых голосов слева и контролы по киту.
+// сверху, «лампочки» слева и контролы по киту.
+// Лампочки сверху вниз: голоса, подключённые напрямую (наведение → «×»),
+// и входы цепочек (наведение → «×» разрывает цепочку). Точки входа и
+// выхода цепочки — цвета голосов, которые через них идут (доли круга). Какие голоса
+// приходят по цепочке, видно в режиме связей: линия голоса идёт дальше
+// по цепочке (ChainLines).
+// Справа внизу — выход: от него тянут цепочку к другой карточке (2.3),
+// он тоже цвета голосов, которые выходят из карточки.
 // В режиме Edit контролы не крутятся, справа сверху — круглая кнопка
 // выбора; клик по карточке тоже выбирает, наведённая карточка дрожит
 export default function Fx({
   state,
   nodeId,
   linkTarget,
+  linkRefused = false,
+  linkChain = false,
   focusVoice,
   dragging = false,
   editing = false,
@@ -20,22 +30,31 @@ export default function Fx({
   handleSelect,
   handleDragStart,
   handleChange,
-  handleUnlink
+  handleUnlink,
+  handleUnchain,
+  handleChainStart
 }) {
   const node = state.nodes[nodeId]
   const spec = EFFECTS[node.type]
   const voices = voicesOfNode(state, nodeId)
+  const through = voicesThrough(state, nodeId)
+  const inlets = chainsTo(state, nodeId)
+  const labelOf = (id) => EFFECTS[state.nodes[id].type].label
 
   // Подсветка, когда над нодой отпускают протянутую связь
   const classes = ['Fx', `Fx-${node.type}`]
-  // Режим связей: открыта плашка голоса — ноды без него затемнены
-  if (focusVoice && !voices.includes(focusVoice)) classes.push('is-dimmed')
+  // Режим связей: открыта плашка голоса — ноды, до которых он не доходит,
+  // затемнены
+  if (focusVoice && !through.includes(focusVoice)) classes.push('is-dimmed')
   if (dragging) classes.push('is-placeholder')
   if (editing) classes.push('is-editing')
   if (selected) classes.push('is-selected')
   if (linkTarget) {
     classes.push('is-link-target', `is-link-${linkTarget}`)
-    if (voices.includes(linkTarget)) classes.push('is-linked-already')
+    if (!linkChain && voices.includes(linkTarget)) {
+      classes.push('is-linked-already')
+    }
+    if (linkRefused) classes.push('is-link-refused')
   }
 
   return (
@@ -46,7 +65,10 @@ export default function Fx({
       aria-label={spec.label}
       onClick={(event) => {
         // бейдж — ручка перетаскивания, его клик не выбирает ноду
-        if (editing && !event.target.closest('.Fx-badge, .Fx-dots')) {
+        if (
+          editing &&
+          !event.target.closest('.Fx-badge, .Fx-dots, .Fx-outlet')
+        ) {
           handleSelect(nodeId)
         }
       }}
@@ -59,7 +81,7 @@ export default function Fx({
         {spec.label}
       </span>
 
-      {voices.length > 0 && (
+      {voices.length + inlets.length > 0 && (
         <span className="Fx-dots">
           {voices.map((voice) => (
             <span key={voice} className="Fx-lamp" data-lamp={voice}>
@@ -75,6 +97,34 @@ export default function Fx({
               </span>
             </span>
           ))}
+          {inlets.map((from) => (
+            <span
+              key={from}
+              className="Fx-lamp is-inlet"
+              data-inlet={`${from}>${nodeId}`}
+            >
+              <Dot voice="chain" voices={voicesThrough(state, from)} />
+              <span className="Fx-unlink">
+                <Dot
+                  voice="chain"
+                  variant="delete"
+                  label={`Unchain ${labelOf(from)} from ${spec.label}`}
+                  handleClick={() => handleUnchain(from, nodeId)}
+                />
+              </span>
+            </span>
+          ))}
+        </span>
+      )}
+
+      {!editing && (
+        <span
+          className="Fx-outlet"
+          data-outlet={nodeId}
+          title="Drag to another effect"
+          onPointerDown={(event) => handleChainStart?.(nodeId, event)}
+        >
+          <Dot voice="chain" voices={through} />
         </span>
       )}
 

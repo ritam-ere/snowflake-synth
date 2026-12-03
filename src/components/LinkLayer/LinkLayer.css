@@ -20,6 +20,15 @@
   --link-color: var(--voice-extra);
 }
 
+/* Протягиваемая цепочка — белая; над карточкой, куда нельзя, блекнет */
+.LinkLayer-chain {
+  --link-color: var(--white-60);
+}
+
+.LinkLayer-chain.is-refused {
+  --link-color: var(--white-20);
+}
+
 .LinkLayer-curve {
   fill: none;
   stroke: var(--link-color);
