@@ -121,6 +121,11 @@
   outline-offset: 0;
 }
 
+body.is-linking .Fx.is-link-refused,
+body.is-linking .Fx.is-link-refused * {
+  cursor: not-allowed !important;
+}
+
 /* Отпустили цепочку там, где нельзя: карточка «мотает головой» */
 @keyframes fx-refuse {
   0%,
@@ -128,19 +133,21 @@
     transform: translateX(0);
   }
 
-  20%,
-  60% {
-    transform: translateX(-5px);
+  15%,
+  55% {
+    transform: translateX(-9px);
   }
 
-  40%,
-  80% {
-    transform: translateX(5px);
+  35%,
+  75% {
+    transform: translateX(9px);
   }
 }
 
 .Fx.is-refused {
-  animation: fx-refuse 400ms ease-in-out;
+  outline: 2px dashed var(--white-60);
+  outline-offset: 0;
+  animation: fx-refuse 520ms ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,13 +195,6 @@
 /* Пока тянут новую связь, лампочки не превращаются в «×» */
 body.is-linking .Fx-unlink {
   display: none;
-}
-
-/* Голос пришёл по цепочке: полая лампочка, «×» у неё нет —
-   отключают голос в начале цепочки */
-.Fx-lamp.is-via .Dot {
-  background: var(--background);
-  box-shadow: inset 0 0 0 2px var(--dot-color);
 }
 
 /* Выход карточки: белая точка справа внизу, от неё тянут цепочку */

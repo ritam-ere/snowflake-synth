@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { linkPath } from './linkPath.js'
 
-// Линии цепочек эффект → эффект (задача 2.3): видны всегда, идут от
-// выхода карточки (справа внизу) к белой точке входа у карточки-цели.
+// Линии цепочек эффект → эффект (задача 2.3) в режиме связей: цветом
+// открытого голоса, только по цепочкам, через которые он проходит. Идут
+// от выхода карточки (справа внизу) к белой точке входа у карточки-цели.
 //
 // Как и LinkLines, координаты читаются из DOM на каждом кадре, поэтому
 // линии не отстают при прокрутке поля, перетаскивании нод и ресайзе.
@@ -58,7 +59,7 @@ export default function ChainLines({ chains }) {
   return (
     <g className="ChainLines">
       {lines.map((line) => (
-        <path key={line.key} className="ChainLines-line" d={line.d} />
+        <path key={line.key} className="LinkLayer-curve is-line" d={line.d} />
       ))}
     </g>
   )

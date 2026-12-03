@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { canChain } from '../../core/chains.js'
+import { canChain, voicesThrough } from '../../core/chains.js'
 
 // Протягивание связи мышью или пальцем (Pointer Events). Два вида:
 //   от нижней зоны плашки голоса к ноде (задача 4.3) — LINK;
@@ -11,9 +11,10 @@ import { canChain } from '../../core/chains.js'
 // головой», а связь не создаётся.
 //
 // Возвращает drag и функции начала:
-//   drag = { voice | node, from, to, target, allowed } или null
+//   drag = { voice | node, color, from, to, target, allowed } или null
+//   color у цепочки — первый голос, который через неё пойдёт
 
-const REFUSE_MS = 420
+const REFUSE_MS = 560
 
 // Нода под указателем: у карточки ноды есть data-node-id
 function nodeAt(x, y) {
@@ -54,11 +55,16 @@ export default function useLinkDrag(dispatch, getState) {
   }
 
   // Цель под указателем; у цепочки — можно ли её туда протянуть.
-  // Над своей же карточкой цели нет
+  // Своя же карточка — тоже цель, только запретная: эффект сам в себя
+  // замкнул бы звук в круг. Пока указатель не отошёл от выхода, её не
+  // подсвечиваем, чтобы карточка не вспыхивала в момент нажатия
   function targetAt(d, x, y) {
     const target = nodeAt(x, y)
     if (!d.node) return { target, allowed: Boolean(target) }
-    if (!target || target === d.node) return { target: null, allowed: false }
+    if (!target) return { target: null, allowed: false }
+    if (target === d.node && Math.hypot(x - d.from.x, y - d.from.y) < 24) {
+      return { target: null, allowed: false }
+    }
     return { target, allowed: canChain(getState(), d.node, target) }
   }
 
@@ -80,6 +86,7 @@ export default function useLinkDrag(dispatch, getState) {
     event.stopPropagation()
     update({
       node: nodeId,
+      color: voicesThrough(getState(), nodeId)[0] ?? null,
       from: centerOf(event.currentTarget),
       to: { x: event.clientX, y: event.clientY },
       target: null,

@@ -49,8 +49,11 @@ export default function NodeSpace({
                 state={state}
                 nodeId={nodeId}
                 linkTarget={
-                  drag?.target === nodeId ? (drag.voice ?? 'chain') : null
+                  drag?.target === nodeId
+                    ? (drag.voice ?? drag.color ?? 'chain')
+                    : null
                 }
+                linkChain={Boolean(drag?.node)}
                 linkRefused={
                   Boolean(drag?.node) && drag.target === nodeId && !drag.allowed
                 }

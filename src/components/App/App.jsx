@@ -2,6 +2,7 @@ import React, { useEffect, useReducer, useRef, useState } from 'react'
 
 import { createEngine } from '../../audio/engine.js'
 
+import { voicesThrough } from '../../core/chains.js'
 import { createInitialState, reducer } from '../../core/state.js'
 import { VOICE_IDS } from '../../core/voices.js'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
@@ -155,6 +156,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [])
 
+  // Режим связей: цепочки, по которым проходит открытый голос
+  const voiceChains = openVoice
+    ? state.chains.filter((c) =>
+        voicesThrough(state, c.from).includes(openVoice)
+      )
+    : []
+
   function handleChange(property, value) {
     dispatch({ type: 'CHANGE', property, value })
   }
@@ -194,7 +202,7 @@ export default function App() {
           handleChange={handleChange}
         />
       </div>
-      <LinkLayer chains={state.chains} drag={drag} voice={state.ui.openVoice} />
+      <LinkLayer chains={voiceChains} drag={drag} voice={state.ui.openVoice} />
       <StartOverlay status={audio} handleStart={startAudio} />
     </main>
   )
