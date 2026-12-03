@@ -485,6 +485,55 @@ describe('Открытая плашка голоса', () => {
   })
 })
 
+describe('Темп', () => {
+  test('на старте 80 BPM', () => {
+    expect(fresh().tempo).toBe(80)
+  })
+
+  test('SET_TEMPO ставит темп в пределах 60–140', () => {
+    expect(run(fresh(), { type: 'SET_TEMPO', bpm: 120 }).tempo).toBe(120)
+    expect(run(fresh(), { type: 'SET_TEMPO', bpm: 30 }).tempo).toBe(60)
+    expect(run(fresh(), { type: 'SET_TEMPO', bpm: 200 }).tempo).toBe(140)
+  })
+
+  test('клавиши − и =: шаг 1 BPM, у границы темп не меняется', () => {
+    const up = run(fresh(), { type: 'NUDGE_TEMPO', by: 1 })
+    expect(up.tempo).toBe(81)
+    const down = run(fresh(), { type: 'NUDGE_TEMPO', by: -1 })
+    expect(down.tempo).toBe(79)
+
+    const top = run(fresh(), { type: 'SET_TEMPO', bpm: 140 })
+    expect(reducer(top, { type: 'NUDGE_TEMPO', by: 1 })).toBe(top)
+    const bottom = run(fresh(), { type: 'SET_TEMPO', bpm: 60 })
+    expect(reducer(bottom, { type: 'NUDGE_TEMPO', by: -1 })).toBe(bottom)
+  })
+
+  test('двадцать нажатий = от 80 — 100 BPM', () => {
+    const actions = Array(20).fill({ type: 'NUDGE_TEMPO', by: 1 })
+    expect(run(fresh(), ...actions).tempo).toBe(100)
+  })
+
+  test('мусор не меняет состояние', () => {
+    const s = fresh()
+    expect(reducer(s, { type: 'SET_TEMPO', bpm: 'fast' })).toBe(s)
+    expect(reducer(s, { type: 'NUDGE_TEMPO', by: '1' })).toBe(s)
+  })
+
+  test("путь контрола ['tempo'] в handleChange", () => {
+    const s = run(fresh(), { type: 'CHANGE', property: ['tempo'], value: 95 })
+    expect(s.tempo).toBe(95)
+  })
+
+  test('темп не зависит от эффектов: Reset All его не сбрасывает', () => {
+    const s = run(
+      fresh(),
+      { type: 'SET_TEMPO', bpm: 110 },
+      { type: 'RESET_NODES' }
+    )
+    expect(s.tempo).toBe(110)
+  })
+})
+
 describe('Общие правила', () => {
   test('неизвестное действие возвращает то же состояние', () => {
     const s = fresh()
@@ -503,7 +552,9 @@ describe('Общие правила', () => {
         { type: 'SET_VOICE', voice: 'lead', key: 'volume', value: 10 },
         { type: 'SET_PANEL', open: false },
         { type: 'SET_PANEL', open: true },
-        { type: 'OPEN_VOICE', voice: 'extra' }
+        { type: 'OPEN_VOICE', voice: 'extra' },
+        { type: 'SET_TEMPO', bpm: 100 },
+        { type: 'NUDGE_TEMPO', by: -1 }
       )
     ).not.toThrow()
   })

@@ -6,11 +6,12 @@
 //
 //   канал голоса → send (Gain = Mix) → эффект → output → мастер
 //
-// createEffect(type, settings) возвращает
-//   { input, output, set(settings), fadeOut(), dispose() }
+// createEffect(type, settings, bpm) возвращает
+//   { input, output, set(settings), setTempo(bpm), fadeOut(), dispose() }
 
 import * as Tone from 'tone'
 
+import { TEMPO, noteSeconds } from '../core/tempo.js'
 import {
   delayGains,
   distortionAmount,
@@ -27,8 +28,9 @@ function ramp(param, value) {
 }
 
 // ---------- Отдельные эффекты ----------
-// Каждая функция получает вход (send) и выход (output), строит цепочку
-// между ними и возвращает { set(settings), nodes }
+// Каждая функция получает вход (send), выход (output), настройки и темп,
+// строит цепочку между ними и возвращает { set(settings), nodes } и, если
+// эффект зависит от темпа, setTempo(bpm)
 
 function reverb(send, output, settings) {
   const fx = new Tone.JCReverb({
@@ -48,10 +50,11 @@ function reverb(send, output, settings) {
 // Свой стерео-дилей: две линии задержки с разным временем слева и справа.
 // Ping-Pong yes — эхо прыгает между ушами (левая линия слева, правая справа,
 // повторы перекрёстно). Ping-Pong no — каждое эхо звучит в обоих ушах
-function delay(send, output, settings) {
+function delay(send, output, settings, bpm) {
   const mono = new Tone.Mono()
-  const lineL = new Tone.Delay({ maxDelay: 2 })
-  const lineR = new Tone.Delay({ maxDelay: 2 })
+  // Самое длинное эхо — 1/2 при 60 BPM, ровно 2 с; запас на округление
+  const lineL = new Tone.Delay({ maxDelay: 2.5 })
+  const lineR = new Tone.Delay({ maxDelay: 2.5 })
   // Выход каждой линии: через него идут и звук, и обратная связь.
   // Его приглушают на время смены Time L/R, чтобы не было «чирика»
   const tapL = new Tone.Gain(1)
@@ -93,12 +96,14 @@ function delay(send, output, settings) {
   merge.connect(output)
 
   const times = { L: null, R: null }
+  let tempo = bpm
+  let current = settings
 
   // Время меняется скачком, но под приглушённым выходом линии:
   // плавный сдвиг времени задержки слышен как резкий свист, который
   // потом ещё и повторяется обратной связью
   function setTime(side, line, tap, value, instant) {
-    const seconds = Tone.Time(value).toSeconds()
+    const seconds = noteSeconds(value, tempo)
     if (times[side] === seconds) return
     times[side] = seconds
 
@@ -117,21 +122,31 @@ function delay(send, output, settings) {
   }
 
   function set(s, instant = false) {
+    current = s
     const values = delayGains(s.feedback, s.pingPong)
     Object.entries(values).forEach(([key, value]) => {
       if (instant) gains[key].gain.value = value
       else ramp(gains[key].gain, value)
     })
-    // Время — в долях такта, по темпу Transport
+    // Время — в долях такта при текущем темпе
     setTime('L', lineL, tapL, s.timeL, instant)
     setTime('R', lineR, tapR, s.timeR, instant)
+  }
+
+  // Новый темп: те же доли такта, но другие секунды. Смена — тем же
+  // скачком под приглушённым выходом, что и при выборе Time
+  function setTempo(next) {
+    tempo = next
+    setTime('L', lineL, tapL, current.timeL, false)
+    setTime('R', lineR, tapR, current.timeR, false)
   }
 
   set(settings, true)
 
   return {
     nodes: [mono, lineL, lineR, tapL, tapR, merge, ...Object.values(gains)],
-    set
+    set,
+    setTempo
   }
 }
 
@@ -255,15 +270,16 @@ const FACTORIES = {
 
 // ---------- Экземпляр эффекта ----------
 
-export function createEffect(type, settings) {
+export function createEffect(type, settings, bpm = TEMPO.default) {
   const factory = FACTORIES[type]
   if (!factory) throw new Error(`Нет эффекта «${type}»`)
 
   const send = new Tone.Gain(sendGain(settings.mix))
   const output = new Tone.Gain(1)
-  const effect = factory(send, output, settings)
+  const effect = factory(send, output, settings, bpm)
 
   let current = settings
+  let tempo = bpm
   let disposed = false
 
   function set(next) {
@@ -273,13 +289,19 @@ export function createEffect(type, settings) {
     effect.set(next)
   }
 
+  function setTempo(next) {
+    if (disposed || next === tempo) return
+    tempo = next
+    effect.setTempo?.(next)
+  }
+
   // Отключение без щелчка: посыл плавно закрывается, хвост
   // (эхо, реверберация) доигрывает, затем узлы освобождаются
   function fadeOut() {
     if (disposed) return Promise.resolve()
 
     ramp(send.gain, 0)
-    const tail = tailSeconds(type, current)
+    const tail = tailSeconds(type, current, tempo)
 
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -298,5 +320,5 @@ export function createEffect(type, settings) {
     ;[send, ...effect.nodes, output].forEach((node) => node.dispose())
   }
 
-  return { type, input: send, output, set, fadeOut, dispose }
+  return { type, input: send, output, set, setTempo, fadeOut, dispose }
 }
