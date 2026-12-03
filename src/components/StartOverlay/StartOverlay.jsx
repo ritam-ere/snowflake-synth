@@ -37,7 +37,7 @@ export default function StartOverlay({ status, handleStart }) {
         disabled={status !== 'idle'}
         tabIndex={status === 'playing' ? -1 : 0}
       >
-        <span className="StartOverlay-title text-voice">snowflake</span>
+        <span className="StartOverlay-title text-voice">confettynth</span>
         <span className="StartOverlay-hint text-button">{TEXT[status]}</span>
       </button>
     </div>

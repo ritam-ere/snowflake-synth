@@ -38,7 +38,7 @@ const server = Bun.serve({
   }
 })
 
-console.log(`Snowflake Synth: ${server.url}`)
+console.log(`confettynth: ${server.url}`)
 console.log(`Токены: ${server.url}tokens`)
 console.log(`Debug: ${server.url}debug`)
 console.log(`Контролы: ${server.url}components`)

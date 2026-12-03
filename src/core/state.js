@@ -17,8 +17,8 @@ export const COLUMN_GAP = 16
 
 // ---------- Создание ----------
 
-function createNode(id, type, slot) {
-  return { id, type, slot, settings: defaultSettings(type) }
+function createNode(id, type) {
+  return { id, type, settings: defaultSettings(type) }
 }
 
 // Стартовое состояние — как в макете Starter:
@@ -33,10 +33,10 @@ export function createInitialState() {
   return {
     voices,
     nodes: {
-      n1: createNode('n1', 'vibrato', 0),
-      n2: createNode('n2', 'delay', 0),
-      n3: createNode('n3', 'reverb', 1),
-      n4: createNode('n4', 'reverb', 2)
+      n1: createNode('n1', 'vibrato'),
+      n2: createNode('n2', 'delay'),
+      n3: createNode('n3', 'reverb'),
+      n4: createNode('n4', 'reverb')
     },
     links: [
       { voice: 'lead', node: 'n1' },
@@ -94,20 +94,6 @@ export function columnHeight(state, column) {
   return heights.reduce((sum, h) => sum + h, 0) + gaps
 }
 
-// Наименьший свободный слот снежинки в зоне эффекта
-function freeSlot(nodes, type) {
-  const zone = EFFECTS[type].zone
-  const used = new Set(
-    Object.values(nodes)
-      .filter((n) => EFFECTS[n.type].zone === zone)
-      .map((n) => n.slot)
-  )
-
-  let slot = 0
-  while (used.has(slot)) slot++
-  return slot
-}
-
 // ---------- Действия ----------
 
 function addNodes(state, types) {
@@ -124,7 +110,7 @@ function addNodes(state, types) {
 
   toAdd.forEach((type) => {
     const id = `n${nextId++}`
-    nodes[id] = createNode(id, type, freeSlot(nodes, type))
+    nodes[id] = createNode(id, type)
     columns[cursor % columns.length].push(id)
     cursor++
   })
