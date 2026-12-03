@@ -10,12 +10,13 @@
 //     эффектами появляется до двух цепочек; каждый эффект что-то слышит;
 //   — пустое поле: сначала кладёт 3–4 разных эффекта (это делает
 //     редьюсер, см. pickTypes);
-//   — темп, сэмплер и настройки голосов (инструмент, Channel, Volume)
-//     не трогает.
+//   — голосам даёт случайный инструмент и громкость в пределах
+//     VOICE_VOLUME (решено пользователем 4 декабря 2026);
+//   — темп, сэмплер и Channel (панораму) голосов не трогает.
 
 import { canChain, voicesThrough } from './chains.js'
 import { EFFECTS, EFFECT_TYPES, normalizeParam } from './effects.js'
-import { VOICE_IDS } from './voices.js'
+import { VOICES, VOICE_IDS } from './voices.js'
 
 // «Красивые» пределы: [от, до] для ручек, список — для переключателей.
 // Чего нет в таблице, берётся из всего диапазона параметра
@@ -33,6 +34,10 @@ export const NICE = {
   vibrato: { depth: [0.1, 0.45], mix: [0.3, 0.7], rate: [2, 7] },
   pitchShift: { mix: [0.15, 0.4] }
 }
+
+// Громкость голоса после сюрприза: не тише 60 (голос не теряется) и не
+// громче 90 (запас до лимитера). Стартовая громкость — 80
+export const VOICE_VOLUME = [60, 90]
 
 // Генератор случайных чисел 0–1 от зерна (mulberry32): быстрый, и для
 // одного зерна всегда одна и та же последовательность
@@ -140,4 +145,19 @@ export function shuffleSound(state, random) {
   })
 
   return next
+}
+
+// Голосам — случайный инструмент из их списка и новая громкость;
+// Channel (панорама) остаётся прежним
+export function shuffleVoices(state, random) {
+  const [lo, hi] = VOICE_VOLUME
+  const voices = {}
+  VOICE_IDS.forEach((id) => {
+    voices[id] = {
+      ...state.voices[id],
+      instrument: pick(VOICES[id].instruments, random),
+      volume: Math.round(lo + (hi - lo) * random())
+    }
+  })
+  return { ...state, voices }
 }

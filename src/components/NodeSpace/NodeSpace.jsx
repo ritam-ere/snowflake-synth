@@ -138,7 +138,6 @@ export default function NodeSpace({
         <Button
           icon="present"
           text="Surprise Me!"
-          hotkey="R"
           handleClick={() => dispatch({ type: 'SURPRISE', seed: newSeed() })}
         />
       </div>

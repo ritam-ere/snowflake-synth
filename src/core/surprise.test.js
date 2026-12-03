@@ -3,8 +3,14 @@ import { describe, expect, test } from 'bun:test'
 import { chainError, voicesThrough } from './chains.js'
 import { EFFECTS, normalizeParam } from './effects.js'
 import { MAX_NODES, createInitialState, reducer } from './state.js'
-import { NICE, niceSettings, pickTypes, seededRandom } from './surprise.js'
-import { VOICE_IDS } from './voices.js'
+import {
+  NICE,
+  VOICE_VOLUME,
+  niceSettings,
+  pickTypes,
+  seededRandom
+} from './surprise.js'
+import { VOICES, VOICE_IDS } from './voices.js'
 
 function run(state, ...actions) {
   return actions.reduce((s, a) => reducer(s, a), state)
@@ -88,7 +94,7 @@ describe('Surprise Me: что меняется', () => {
     expect(changed).toBe(true)
   })
 
-  test('темп, голоса и интерфейс не трогает', () => {
+  test('темп, панораму голосов и интерфейс не трогает', () => {
     const before = run(
       fresh(),
       { type: 'SET_TEMPO', bpm: 112 },
@@ -98,8 +104,44 @@ describe('Surprise Me: что меняется', () => {
     )
     const after = run(before, surprise(3))
     expect(after.tempo).toBe(112)
-    expect(after.voices).toEqual(before.voices)
+    VOICE_IDS.forEach((id) => {
+      expect(after.voices[id].pan).toBe(before.voices[id].pan)
+    })
     expect(after.ui).toEqual(before.ui)
+  })
+
+  test('голосам — инструмент из их списка и громкость 60–90', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const { voices } = run(fresh(), surprise(seed))
+      VOICE_IDS.forEach((id) => {
+        expect(VOICES[id].instruments).toContain(voices[id].instrument)
+        expect(Number.isInteger(voices[id].volume)).toBe(true)
+        expect(voices[id].volume).toBeGreaterThanOrEqual(VOICE_VOLUME[0])
+        expect(voices[id].volume).toBeLessThanOrEqual(VOICE_VOLUME[1])
+      })
+    }
+  })
+
+  test('за несколько сюрпризов встречаются все инструменты голоса', () => {
+    const seen = { lead: new Set(), bass: new Set(), extra: new Set() }
+    for (let seed = 1; seed <= 60; seed++) {
+      const { voices } = run(fresh(), surprise(seed))
+      VOICE_IDS.forEach((id) => seen[id].add(voices[id].instrument))
+    }
+    VOICE_IDS.forEach((id) => {
+      expect(seen[id].size).toBe(VOICES[id].instruments.length)
+    })
+  })
+
+  test('заглушённый голос (громкость 0) сюрприз снова делает слышным', () => {
+    const muted = run(fresh(), {
+      type: 'SET_VOICE',
+      voice: 'bass',
+      key: 'volume',
+      value: 0
+    })
+    const after = run(muted, surprise(11))
+    expect(after.voices.bass.volume).toBeGreaterThanOrEqual(VOICE_VOLUME[0])
   })
 
   test('одно зерно — один и тот же сюрприз, разные — разные', () => {
