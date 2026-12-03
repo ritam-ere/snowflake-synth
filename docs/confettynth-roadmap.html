@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТЗ confettynth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Раскладка: одна колонка текста ~68 знаков; шапка — «угол коврика для резки» с сеткой 28 px, вехи — пронумерованные блоки, задачи внутри них */
+:root {
+  --bg: #f4f7f5;
+  --paper: #ffffff;
+  --fg: #14211c;
+  --muted: #55665f;
+  --line: #d5e0db;
+  --mat: #0f4a3c;
+  --mat-line: rgba(255,255,255,.14);
+  --mat-fg: #f2fbf7;
+  --accent: #0b7a5e;
+  --check-bg: #e7f3ee;
+  --wait: #b3266f;
+  --wait-bg: #fbe8f2;
+  --lead: #c21fbf;
+  --bass: #1c6fe8;
+  --extra: #08a8a8;
+  --font-display: "Unbounded", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1714; --paper: #12211c; --fg: #e4efea; --muted: #93a8a0; --line: #24382f;
+    --mat: #0d3b30; --mat-line: rgba(255,255,255,.12); --mat-fg: #f2fbf7;
+    --accent: #3fcf9f; --check-bg: #163329; --wait: #f07ab7; --wait-bg: #3a1a2b;
+    --lead: #e255df; --bass: #5a9bff; --extra: #2fd0d0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1714; --paper: #12211c; --fg: #e4efea; --muted: #93a8a0; --line: #24382f;
+  --mat: #0d3b30; --mat-line: rgba(255,255,255,.12); --mat-fg: #f2fbf7;
+  --accent: #3fcf9f; --check-bg: #163329; --wait: #f07ab7; --wait-bg: #3a1a2b;
+  --lead: #e255df; --bass: #5a9bff; --extra: #2fd0d0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 0 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Шапка — коврик */
+.mat { background-color: var(--mat); color: var(--mat-fg);
+  background-image: linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size: 28px 28px; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.mat-in { max-width: 760px; margin: 0 auto; padding-block: 56px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mat .eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.mat h1 { font: 700 clamp(34px, 7vw, 56px)/1.05 var(--font-display); margin: 14px 0 10px; letter-spacing: -.01em; }
+.mat p { margin: 0; max-width: 56ch; opacity: .92; }
+.ruler { margin-top: 28px; height: 22px; border-top: 1px solid rgba(255,255,255,.5);
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, transparent 1px 7px), repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 1px, transparent 1px 28px);
+  background-size: 100% 6px, 100% 12px; background-repeat: no-repeat; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font: 500 12px/1.4 var(--font-mono); opacity: .85; }
+
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 24px 0 8px; }
+nav.toc a { font: 500 13px/1 var(--font-mono); color: var(--fg); text-decoration: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+h2 { font: 700 22px/1.25 var(--font-display); margin: 56px 0 12px; text-wrap: balance; }
+h3 { font: 600 17px/1.35 var(--font-body); margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+kbd, code { font: 500 .86em/1 var(--font-mono); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; white-space: nowrap; }
+strong { font-weight: 600; }
+.muted { color: var(--muted); }
+
+.tablebox { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+
+/* Вехи */
+.ms { margin-top: 56px; }
+.ms-head { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.ms-num { font: 700 14px/1 var(--font-mono); color: var(--mat-fg); background: var(--mat); padding: 6px 8px; border-radius: 4px; }
+.ms-head h2 { margin: 0; }
+.ms-goal { color: var(--muted); margin-bottom: 16px; }
+.task { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 6px; margin: 12px 0; }
+.task-id { font: 500 12px/1 var(--font-mono); color: var(--accent); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.badge { font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; border-radius: 4px; color: var(--wait); background: var(--wait-bg); }
+.check { background: var(--check-bg); border-radius: 8px; padding: 10px 14px 4px; margin: 10px 0 12px; }
+.check-label { font: 600 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 6px; }
+.check ol { padding-left: 20px; }
+
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 16px 0; }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+@media (max-width: 480px) { .task { padding: 14px 14px 4px; } h2 { font-size: 20px; } }
+</style>
+
+<header class="mat">
+  <div class="mat-in">
+    <div class="eyebrow">ADC GID · модуль 2 · техническое задание</div>
+    <h1>confettynth</h1>
+    <p>Бумажный праздник на столе, вид сверху. Тот же синтезатор и та же мелодия, но с темпом, цепочками эффектов, сэмплером, кнопкой Surprise Me и конфетти вместо снега.</p>
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="meta"><span>Черновик от 3 декабря 2026</span><span>Репозиторий: snowflake-synth</span><span>Сайт: ritam-ere.github.io/snowflake-synth</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="toc" aria-label="Содержание">
+    <a href="#process">Как работаем</a>
+    <a href="#course">Курс</a>
+    <a href="#rules">Правила</a>
+    <a href="#m0">M0</a><a href="#m1">M1</a><a href="#m2">M2</a><a href="#m3">M3</a><a href="#m4">M4</a><a href="#m5">M5</a><a href="#m6">M6</a><a href="#m7">M7</a>
+    <a href="#open">Открытые вопросы</a>
+  </nav>
+
+  <h2 id="process">Как работаем</h2>
+  <ol>
+    <li>Одна задача — одна ветка и один pull request. Задачи идут по порядку, следующая начинается после мержа предыдущей.</li>
+    <li>В каждом PR проходят автопроверки: форматирование, тесты и сборка.</li>
+    <li>Я отправляю ветку и присылаю ссылку, по которой вы создаёте pull request.</li>
+    <li>Вы проверяете задачу руками по пункту <strong>«Проверка»</strong> на локальной версии <code>http://localhost:3000</code>: я заранее переключаю её на ветку задачи. Если всё так, мержите.</li>
+    <li>Мерж в <code>main</code> сразу публикует сайт. Поэтому после каждой задачи он полностью рабочий, просто умеет больше.</li>
+    <li>Если по ходу появляется новая идея, сначала дописываем её в это ТЗ, потом делаем.</li>
+  </ol>
+  <p>Задачи с пометкой <span class="badge">ждёт макета</span> можно начать только после того, как нужный кусок нарисован в Figma.</p>
+
+  <h2 id="course">Что закрываем по курсу</h2>
+  <div class="tablebox"><table>
+    <tr><th>Требование</th><th>Чем закрываем</th><th>Веха</th></tr>
+    <tr><td>Два голоса и больше</td><td>lead, bass, extra и сэмплер</td><td>M3</td></tr>
+    <tr><td>Цепочки эффектов</td><td>Звук идёт от эффекта к эффекту по очереди</td><td>M2</td></tr>
+    <tr><td>Изинг и автоматизация</td><td>Плавная смена темпа; ручки, которые сами доезжают до новых значений в Surprise Me. Автоматизацию на курсе ещё не проходили, поэтому закрываем её частично.</td><td>M1, M4</td></tr>
+    <tr><td>Рандом</td><td>Surprise Me; случайный звук сэмплера</td><td>M3, M4</td></tr>
+    <tr><td>Музыкальное высказывание</td><td>Тема та же, а метафора праздника объясняет звук и картинку. Тексты — в новой презентации.</td><td>—</td></tr>
+  </table></div>
+
+  <h2 id="rules">Правила для всех задач</h2>
+  <h3>Внешний вид</h3>
+  <ul>
+    <li><strong>Коврик для резки.</strong> Фон — тёмно-изумрудный коврик с белой разметкой. Кремовых и пастельных цветов нет.</li>
+    <li><strong>Сетка 36 px.</strong> На поле эффектов квадратные клетки по 36 px, линии 2 px; поле — целое число клеток. Каждая карточка и кнопка занимает целое число клеток, а внутри неё линий нет, как на чистом участке коврика. У левой панели своя разметка: угол коврика, засечки на тех же горизонталях, что сетка поля, длинная с цифрой — на каждой второй.</li>
+    <li><strong>Вырезанные карточки.</strong> У каждого угла карточки свой радиус скругления. Наклон карточек на 1–2°, который обсуждали раньше, убираем: карточки должны точно лечь в клетки.</li>
+    <li><strong>Цвет голоса один на всё.</strong> Плашка, лампочки на карточках, протяжки и конфетти голоса одного цвета <span class="dots" aria-hidden="true"><i style="background:var(--lead)"></i><i style="background:var(--bass)"></i><i style="background:var(--extra)"></i></span>. Точные цвета берём из Figma.</li>
+    <li><strong>Шрифт</strong> ABC Maxi Round Plus. В нём нет кириллицы, поэтому интерфейс только на латинице.</li>
+  </ul>
+  <h3>Клавиши</h3>
+  <p>Работают по физическим клавишам, то есть и на русской раскладке. Подсказка с буквой видна на кнопке Edit; на Surprise Me буквы нет.</p>
+  <div class="tablebox"><table>
+    <tr><th>Клавиша</th><th>Действие</th><th>Веха</th></tr>
+    <tr><td><kbd>Space</kbd></td><td>Сэмплер: удар; удержание — повтор восьмыми</td><td>M3</td></tr>
+    <tr><td><kbd>−</kbd> <kbd>=</kbd></td><td>Темп на 1 BPM медленнее / быстрее</td><td>M1</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Surprise Me</td><td>M4</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Edit, как сейчас</td><td>—</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Закрыть плашку голоса, как сейчас</td><td>—</td></tr>
+  </table></div>
+  <h3>Звук и ограничения</h3>
+  <ul>
+    <li>Мелодия та же: 4 такта в фа мажоре, по кругу.</li>
+    <li>Не больше 12 эффектов на поле. Сэмплер в этот лимит не входит.</li>
+    <li>Общая громкость не должна заметно прыгать, когда добавляешь эффекты или цепочки. Лимитер на выходе остаётся.</li>
+  </ul>
+  <h3>Не делаем</h3>
+  <p>Export, отмену удаления, лупер, продление мелодии (это план на будущее) и самодвижущиеся ручки, пока их не покажут на курсе.</p>
+
+  <!-- M0 -->
+  <section class="ms" id="m0">
+    <div class="ms-head"><span class="ms-num">M0</span><h2>Новое имя</h2></div>
+    <p class="ms-goal">Проект называется confettynth, старые хвосты убраны.</p>
+    <div class="task">
+      <div class="task-id">0.1</div>
+      <h3>Переименование и уборка</h3>
+      <ul>
+        <li>confettynth на стартовом экране, во вкладке браузера и в README. Репозиторий и адрес сайта не меняем.</li>
+        <li>В README убрать упоминание <code>@tonejs/midi</code>: мелодию читает наш собственный код.</li>
+        <li>Убрать из кода остатки клина (<code>zone</code>, <code>slot</code>), которые больше ничем не используются.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>На стартовом экране и во вкладке написано confettynth.</li>
+        <li>Всё играет и работает, как раньше.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M1 -->
+  <section class="ms" id="m1">
+    <div class="ms-head"><span class="ms-num">M1</span><h2>Темп</h2></div>
+    <p class="ms-goal">Мелодию можно ускорять и замедлять, и все эффекты идут в ногу с темпом.</p>
+    <div class="task">
+      <div class="task-id">1.1</div>
+      <h3>Темп в звуке и клавиши</h3>
+      <ul>
+        <li>Темп от 60 до 140 BPM, на старте 80. Высота нот от темпа не меняется.</li>
+        <li>Темп меняется плавно, примерно за полсекунды, без рывка.</li>
+        <li>Время Delay (1/8, 1/4, 1/2) пересчитывается вслед за темпом. Самое длинное эхо — 1/2 на 60 BPM, ровно 2 секунды, в запас оно входит.</li>
+        <li>Пульс картинки и всё, что сейчас идёт «в такт», следует за новым темпом.</li>
+        <li>Клавиши <kbd>−</kbd> и <kbd>=</kbd>. После перезагрузки страницы темп, как и все остальные настройки, возвращается к стартовому.</li>
+        <li>Автотесты на границы 60 и 140.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Нажмите <kbd>=</kbd> двадцать раз: мелодия ускорилась плавно, без заикания.</li>
+        <li>Включите Delay на 1/4: эхо попадает ровно в долю и на 60, и на 140.</li>
+        <li>Перезагрузите страницу: темп снова 80.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">1.2</div>
+      <h3>Контрол BPM — «линейка»</h3>
+      <ul>
+        <li>Левый нижний угол поля, размер 8×2 клетки: <code>[ − ][ 80 BPM ][ + ]</code>.</li>
+        <li>В центре крупное число, под ним шкала с засечками. Шкалу можно тянуть мышкой влево и вправо, как линейку под неподвижной риской.</li>
+        <li>Двойной клик по числу возвращает 80.</li>
+        <li>На каждую долю засечка под числом мигает, получается маленький метроном.</li>
+        <li>Кнопки «−» и «+» можно зажать: темп меняется, пока держите.</li>
+        <li>Пока сетки поля нет (она появится в M5), контрол уже нарисован по ней, просто стоит на старом фоне.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Потяните шкалу: число и темп меняются, на 60 и 140 шкала упирается.</li>
+        <li>Мигание засечки совпадает с ударами мелодии.</li>
+        <li>Двойной клик возвращает 80. Клавиши и кнопки показывают одно и то же число.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M2 -->
+  <section class="ms" id="m2">
+    <div class="ms-head"><span class="ms-num">M2</span><h2>Цепочки эффектов</h2></div>
+    <p class="ms-goal">Звук может пройти несколько эффектов по очереди, и порядок слышен. Это главное требование курса, поэтому веха идёт так рано.</p>
+    <div class="note">
+      <strong>Правила цепочек.</strong> Звук проходит эффекты по очереди. Mix становится долей обработанного звука внутри эффекта: на 0 звук проходит насквозь чистым, на 100 — только обработанный. Голоса, которые вошли в один эффект, дальше идут вместе; чтобы развести их, нужна вторая карточка. Замкнуть круг нельзя: звук начал бы нарастать сам от себя.
+    </div>
+    <div class="task">
+      <div class="task-id">2.1</div>
+      <h3>Цепочки в данных</h3>
+      <ul>
+        <li>Связь теперь бывает двух видов: «голос → эффект» и «эффект → эффект».</li>
+        <li>Запрещены: связь эффекта с самим собой, повтор той же связи и связь, которая замыкает круг.</li>
+        <li>Удаление карточки (Delete, Reset All) убирает все её связи, в том числе цепочки. Соседи по цепочке сами не соединяются.</li>
+        <li>Автотесты на все правила, включая длинный круг через три эффекта.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Изменений на экране нет, всё работает как раньше. Здесь проверяют автотесты.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">2.2</div>
+      <h3>Цепочки в звуке</h3>
+      <ul>
+        <li>Звуковой граф собирается по цепочкам: голос → эффект → эффект → выход.</li>
+        <li>Если голос уходит в несколько веток, каждая получает свою долю сигнала, чтобы громкость не росла.</li>
+        <li>Distortion сейчас ставится отдельно на каждый голос. В цепочке после слияния голосов он становится одним на всех; проверим на слух.</li>
+        <li>Стартовый набор эффектов и громкости настраиваем заново: по умолчанию должно звучать не хуже, чем сейчас.</li>
+        <li>Изменения применяются без щелчков и пауз в музыке.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Соберите lead → Distortion → Reverb, потом поменяйте порядок на Reverb → Distortion: разница слышна.</li>
+        <li>Подключите lead к трём эффектам сразу: громкость не выросла заметно.</li>
+        <li>Mix на 0 у среднего эффекта цепочки: он «прозрачен», звук идёт дальше.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">2.3 <span class="badge">ждёт макета</span></div>
+      <h3>Цепочки на экране</h3>
+      <ul>
+        <li>У карточки появляется выход. Из него тянут протяжку к другой карточке так же, как сейчас от голоса.</li>
+        <li>Если связь запрещена, протяжка не прилипает, а карточка коротко показывает, что сюда нельзя.</li>
+        <li>Лампочки — только у голосов, подключённых напрямую. Путь голоса по цепочке видно в режиме связей: при открытой плашке голоса его линии цветом голоса идут и дальше по цепочкам. Вне режима связей линий нет.</li>
+        <li>Связь разрывается так же, как сейчас.</li>
+        <li>Протяжка на этом шаге простая. Серпантин с движением — в задаче 5.6.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Соберите цепочку из трёх карточек мышкой и разорвите её посередине.</li>
+        <li>Попробуйте замкнуть круг: не получается, и понятно почему.</li>
+        <li>Откройте плашку голоса: его линии идут по всей цепочке, а карточки, куда он доходит, не затемнены.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M3 -->
+  <section class="ms" id="m3">
+    <div class="ms-head"><span class="ms-num">M3</span><h2>Сэмплер</h2></div>
+    <p class="ms-goal">Четвёртая плашка рядом с голосами. По нажатию звучат ножницы, рваная бумага или бокалы.</p>
+    <div class="task">
+      <div class="task-id">3.1</div>
+      <h3>Звуки</h3>
+      <ul>
+        <li>Ищем записи с лицензией CC0, например на Freesound: ножницы, рвущаяся бумага, звон бокалов. По 2–3 варианта каждого. Для скачивания на Freesound нужен ваш аккаунт.</li>
+        <li>Вы выбираете на слух. Источники записываем в README.</li>
+        <li>Звуки обрезаем, выравниваем по громкости и сжимаем, чтобы сайт грузился быстро. Бокалы подстраиваем под фа мажор, чтобы они не звучали фальшиво.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Вы послушали варианты и выбрали по одному (или несколько, если нужны вариации удара).</li>
+        <li>Бокалы звучат вместе с мелодией без фальши.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">3.2</div>
+      <h3>Плашка сэмплера</h3>
+      <ul>
+        <li>Узкая плашка волнистой формы со звёздочкой, справа от extra. Голоса становятся короче, чтобы всё поместилось в ряд.</li>
+        <li>Клик или <kbd>Space</kbd> — удар. Звук случайный из трёх, но один и тот же звук не повторяется два раза подряд.</li>
+        <li>Звук звучит сразу, без подтягивания к сетке. Удержание повторяет удары восьмыми в текущем темпе, у каждого повтора свой случайный звук.</li>
+        <li>На каждый удар звёздочка на долю секунды поворачивается на свой угол и меняет цвет: у каждого из трёх звуков свои.</li>
+        <li>К эффектам сэмплер не подключается: портов и лампочек нет. Настроек громкости нет, уровень выставлен заранее.</li>
+        <li>Пробел не нажимает случайно другие кнопки, на которых стоит фокус.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Постучите пробелом и мышкой: звук сразу, без задержки, и не повторяется два раза подряд.</li>
+        <li>Зажмите пробел: удары идут восьмыми ровно в темпе. Поменяйте темп — повторы следуют за ним.</li>
+        <li>Звёздочка по-разному отвечает на каждый из трёх звуков.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M4 -->
+  <section class="ms" id="m4">
+    <div class="ms-head"><span class="ms-num">M4</span><h2>Surprise Me</h2></div>
+    <p class="ms-goal">Кнопка, которая предлагает новый звук и ничего не ломает. Вместо неработающей Export.</p>
+    <div class="task">
+      <div class="task-id">4.1</div>
+      <h3>Что меняет сюрприз</h3>
+      <ul>
+        <li>Карточки не удаляет. Меняет ручки эффектов и связи, в том числе цепочки.</li>
+        <li>Значения выбирает в заранее заданных «красивых» пределах, чтобы не получалось ни тишины, ни скрежета.</li>
+        <li>Пустое поле — добавляет 3–4 эффекта и подключает к ним голоса.</li>
+        <li>Голосам даёт случайный инструмент и громкость от 60 до 90. Не трогает темп, сэмплер и Channel голосов.</li>
+        <li>Логика отдельно от интерфейса и с автотестами: правила цепочек и лимит 12 соблюдаются всегда.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Нажмите Surprise Me десять раз подряд: каждый раз звучит по-новому, без тишины и перегруза.</li>
+        <li>Карточки на месте, темп и Channel не изменились, а инструменты и громкость голосов новые.</li>
+        <li>На пустом поле появились 3–4 эффекта.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">4.2</div>
+      <h3>Кнопка и плавность</h3>
+      <ul>
+        <li>Кнопка с иконкой подарка справа внизу вместо Export, 7×2 клетки, клавиша <kbd>R</kbd>.</li>
+        <li>Ручки не прыгают, а плавно доезжают до новых значений примерно за такт. Это и есть наша частичная автоматизация, её видно глазами.</li>
+        <li>Переключатели (время Delay, PingPong, форма волны) меняются в начале движения.</li>
+        <li>Если взяться за ручку, пока она едет, она останавливается и слушается вас.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Нажмите <kbd>R</kbd>: ручки на всех карточках видно едут, звук меняется плавно.</li>
+        <li>Схватите едущую ручку: она остаётся там, куда её поставили.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M5 -->
+  <section class="ms" id="m5">
+    <div class="ms-head"><span class="ms-num">M5</span><h2>Коврик и вырезанный интерфейс</h2></div>
+    <p class="ms-goal">Весь экран — коврик для резки, а карточки, кнопки и протяжки сделаны из бумаги. Если макет будет готов раньше, веху можно поднять выше по порядку.</p>
+    <div class="task">
+      <div class="task-id">5.1 <span class="badge">ждёт макета</span></div>
+      <h3>Палитра</h3>
+      <ul>
+        <li>Цвета из Figma переносим в общие переменные: фон, разметка, карточки, текст, цвета голосов.</li>
+        <li>Лампочки на карточках того же цвета, что плашка голоса, и с белой обводкой, как наклейка. Их легко найти взглядом.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Цвета на сайте совпадают с макетом.</li>
+        <li>Все лампочки lead находятся взглядом за секунду, так же bass и extra.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">5.2</div>
+      <h3>Разметка коврика</h3>
+      <ul>
+        <li>Поле эффектов: квадратная сетка 36 px, линии 2 px; поле — целое число клеток, крайние линии лежат на его краях.</li>
+        <li>Левая панель: угол коврика с крупными делениями и цифрами по краю. Диагонали 45° и 60°, как на настоящем коврике.</li>
+        <li>Разметка чёткая на любом экране и не тормозит при прокрутке.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>На обычном и на Retina-экране линии тонкие и чёткие.</li>
+        <li>Свёрнутая и раскрытая панель выглядят аккуратно.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">5.3</div>
+      <h3>Кнопки на коврике</h3>
+      <ul>
+        <li>Раскладку по клеткам попробовали и отказались (4 декабря): карточки и кнопки остаются на прежних местах и прежнего размера, сетка поля под ними — просто фон.</li>
+        <li>Кнопки (BPM, Edit, Surprise Me и другие) — цвета кнопок из макета, чуть плотнее прежнего: сетка под ними едва видна.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Карточки и кнопки — как до 5.3.</li>
+        <li>Кнопки плотнее, линии сетки под ними почти не видны.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">5.4 <span class="badge">ждёт макета</span></div>
+      <h3>Вырезанные карточки</h3>
+      <ul>
+        <li>У каждого из 7 типов эффекта свой силуэт: свой радиус у каждого угла. Силуэт помогает узнать эффект.</li>
+        <li>Ручки и переключатели внутри стоят ровно.</li>
+        <li>Режим Edit: выбранная карточка, кнопки Delete и Reset All в новом стиле.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Все 7 типов совпадают с макетом и различаются по форме.</li>
+        <li>Режим Edit работает, как раньше.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">5.5 <span class="badge">ждёт макета</span></div>
+      <h3>Плашки голосов</h3>
+      <ul>
+        <li>Плашки lead, bass и extra залиты цветом голоса, как в макете. Под каждой выход, от которого тянут протяжку.</li>
+        <li>Открытая плашка с Channel, Instrument и Volume в новом стиле.</li>
+        <li>Стартовый экран (клик, чтобы включить звук) в новом стиле.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Откройте и закройте каждую плашку: всё помещается в новую ширину.</li>
+        <li>Стартовый экран совпадает с макетом.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">5.6</div>
+      <h3>Протяжки-серпантин</h3>
+      <ul>
+        <li>Протяжка похожа на бумажную ленту: по ней бегут диагональные полоски в сторону, куда идёт звук. Скорость полосок зависит от темпа.</li>
+        <li>Лента слегка провисает, а когда тянешь карточку, пружинит и догоняет.</li>
+        <li>Цвет протяжки — цвет голосов, которые по ней идут.</li>
+        <li>Анимация не мешает кликам и не тормозит даже при 12 карточках и многих связях.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>По полоскам видно, куда идёт звук в цепочке.</li>
+        <li>На 140 BPM полоски бегут быстрее, чем на 60.</li>
+        <li>Перетащите карточку с тремя связями: ленты пружинят, ничего не дёргается.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">5.7</div>
+      <h3>Шредер</h3>
+      <ul>
+        <li>Удалённая карточка уходит в шредер и режется на полоски. Звук отключается сразу, не дожидаясь конца анимации.</li>
+        <li>Reset All отправляет в шредер все карточки по очереди.</li>
+        <li>Когда появится конфетти (M6), полоски улетают в левую панель и становятся его частью.</li>
+        <li>Если в системе включено «уменьшить движение», карточка просто исчезает.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Удалите карточку в режиме Edit: звук пропал сразу, анимация доиграла.</li>
+        <li>Reset All: карточки уходят одна за другой.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M6 -->
+  <section class="ms" id="m6">
+    <div class="ms-head"><span class="ms-num">M6</span><h2>Конфетти</h2></div>
+    <p class="ms-goal">Левая панель — стол с конфетти, которое рождается из нот. Детали движения уточним перед началом вехи, ниже то, о чём уже договорились.</p>
+    <div class="task">
+      <div class="task-id">6.1 <span class="badge">уточнить</span></div>
+      <h3>Конфетти из нот</h3>
+      <ul>
+        <li>Заменяет снегопад. Вид сверху: конфетти не падает вниз, а вылетает из точки, скользит по столу, тормозит и останавливается.</li>
+        <li>Плоские кружки разной формы в цветах голосов, как в референсе. Курсор их расталкивает.</li>
+        <li>В начале каждого круга мелодии стол сдувает.</li>
+        <li>Число бумажек ограничено, страница не тормозит. Если включено «уменьшить движение», анимация спокойнее.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>У каждого голоса своё конфетти, оно появляется в момент нот.</li>
+        <li>Через пять минут игры страница не тормозит.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">6.2 <span class="badge">уточнить</span></div>
+      <h3>Конфетти на рабочих панелях</h3>
+      <ul>
+        <li>Часть конфетти со временем оседает на карточках и плашках.</li>
+        <li>Оно лежит под ручками и не мешает кликам.</li>
+        <li>Ссыпается, если перетащить карточку; уходит в шредер вместе с карточкой; Surprise Me сдувает всё.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Через пару кругов на карточках лежит немного конфетти, все ручки при этом работают.</li>
+      </ol></div>
+    </div>
+    <div class="task">
+      <div class="task-id">6.3 <span class="badge">уточнить</span></div>
+      <h3>Конфетти и сэмплер</h3>
+      <ul>
+        <li>Ножницы разрезают лежащие бумажки, рваная бумага бросает длинную полосу, бокалы пускают волну, которая расталкивает конфетти.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>У каждого из трёх звуков свой заметный ответ на столе.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- M7 -->
+  <section class="ms" id="m7">
+    <div class="ms-head"><span class="ms-num">M7</span><h2>Финиш</h2></div>
+    <p class="ms-goal">Проект готов к защите.</p>
+    <div class="task">
+      <div class="task-id">7.1</div>
+      <h3>Уборка и README</h3>
+      <ul>
+        <li>Удалить код снегопада и всё, что больше не используется.</li>
+        <li>README: что умеет confettynth, клавиши, как запустить, источники звуков.</li>
+        <li>Пройти весь сайт на 1280 и 1024 px в Chrome и Safari: ошибок в консоли нет, ничего не тормозит.</li>
+      </ul>
+      <div class="check"><div class="check-label">Проверка</div><ol>
+        <li>Пройдите сценарий защиты от начала до конца на опубликованном сайте.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <h2 id="open">Открытые вопросы</h2>
+  <h3>Нужно нарисовать в Figma</h3>
+  <ol>
+    <li>Открытая плашка голоса: Channel, Instrument и Volume (задача 5.5).</li>
+    <li>Выход у карточки и протяжка «эффект → эффект». Как лампочки показывают голоса, пришедшие по цепочке (2.3).</li>
+    <li>Силуэты 7 типов эффектов: радиусы каждого угла или SVG (5.4).</li>
+    <li>Режим Edit: выбранная карточка, кнопки Delete и Reset All. Состояния кнопок: наведение, нажатие, неактивна (5.3, 5.4).</li>
+    <li>Цвета звёздочки сэмплера для трёх звуков (3.2).</li>
+    <li>Карточка Add Effect и окно выбора эффекта, стартовый экран (5.3, 5.5).</li>
+    <li>Шредер: хотя бы пара кадров или описание (5.7).</li>
+  </ol>
+  <h3>Нужно решить</h3>
+  <ol>
+    <li>Bass в макете тёмный, а не яркий, как другие голоса. Это намеренно?</li>
+    <li>Детали конфетти — перед началом M6.</li>
+  </ol>
+  <h3>Решено по умолчанию</h3>
+  <p class="muted">Если что-то не так, поправьте, и я перепишу ТЗ.</p>
+  <ul>
+    <li>Клетка сетки 36 px (выбрана из 28, 36 и 56); наклона карточек нет.</li>
+    <li>Сэмплер на пробеле, звук случайный без повтора подряд, своих настроек у сэмплера нет.</li>
+    <li>На узком окне три колонки карточек вместо четырёх.</li>
+    <li>Порядок вех: сначала звук и механика (M1–M4), потом внешний вид (M5–M6).</li>
+  </ul>
+  <h3>Риски</h3>
+  <ul>
+    <li><strong>Баланс звука в цепочках.</strong> Стартовый набор придётся настраивать на слух заново.</li>
+    <li><strong>Скорость работы страницы.</strong> Анимированные протяжки и конфетти одновременно. Следим с первой анимированной задачи.</li>
+    <li><strong>Объём.</strong> Если не будем успевать, первыми переносим 6.2–6.3 и пружинистость протяжек.</li>
+  </ul>
+</main>
