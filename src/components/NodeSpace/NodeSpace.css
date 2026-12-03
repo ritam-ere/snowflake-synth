@@ -1,8 +1,15 @@
+/* Поле эффектов — коврик в клетку 28 px (задача 5.2). Линии в 1 px
+   от начала поля; карточки пока лежат поверх сетки как есть, по
+   клеткам они встанут в задаче 5.3 */
 .NodeSpace {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
   padding: 16px;
+  background-image:
+    linear-gradient(to right, var(--mat-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mat-line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
   border: var(--border);
   border-radius: var(--radius-card);
   overflow: hidden;
