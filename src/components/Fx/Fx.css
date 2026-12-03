@@ -213,10 +213,6 @@ body.is-linking .Fx-unlink {
   transform: scale(1.4);
 }
 
-.Fx-outlet:hover .Dot {
-  --dot-color: var(--white-100);
-}
-
 body.is-linking .Fx-outlet {
   cursor: grabbing;
 }
