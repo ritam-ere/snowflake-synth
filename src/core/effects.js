@@ -17,13 +17,9 @@ const mix = { kind: 'range', min: 0, max: 1, default: 0.4, unit: '%' }
 const TIME_LABELS = { '8n': '1/8', '4n': '1/4', '2n': '1/2' }
 const YES_NO = { true: 'yes', false: 'no' }
 
-// Зоны снежинки: середина (отверстия), край (силуэт), сгибы (выемки)
-export const ZONES = ['center', 'edge', 'folds']
-
 export const EFFECTS = {
   reverb: {
     label: 'REVERB',
-    zone: 'center',
     height: 112,
     params: {
       decay: { kind: 'range', min: 0, max: 1, default: 0.5, unit: '%' },
@@ -33,7 +29,6 @@ export const EFFECTS = {
 
   delay: {
     label: 'DELAY',
-    zone: 'center',
     height: 269,
     params: {
       feedback: {
@@ -62,7 +57,6 @@ export const EFFECTS = {
 
   chorus: {
     label: 'CHORUS',
-    zone: 'edge',
     height: 206,
     params: {
       depth: { kind: 'range', min: 0, max: 1, default: 0.5, unit: '%' },
@@ -85,7 +79,6 @@ export const EFFECTS = {
 
   distortion: {
     label: 'DISTORTION',
-    zone: 'edge',
     height: 168,
     params: {
       drive: { kind: 'range', min: 0, max: 1, default: 0.3, unit: '%' },
@@ -103,7 +96,6 @@ export const EFFECTS = {
 
   phaser: {
     label: 'PHASER',
-    zone: 'folds',
     height: 168,
     params: {
       freq: {
@@ -121,7 +113,6 @@ export const EFFECTS = {
 
   vibrato: {
     label: 'VIBRATO',
-    zone: 'folds',
     height: 168,
     params: {
       depth: { kind: 'range', min: 0, max: 1, default: 0.2, unit: '%' },
@@ -139,7 +130,6 @@ export const EFFECTS = {
 
   pitchShift: {
     label: 'P SHIFT',
-    zone: 'center',
     height: 112,
     params: {
       interval: {

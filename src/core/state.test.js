@@ -138,31 +138,6 @@ describe('Добавление нод', () => {
   })
 })
 
-describe('Слоты снежинки', () => {
-  test('нода получает наименьший свободный слот своей зоны', () => {
-    // В зоне center уже заняты слоты 0 (delay), 1 и 2 (reverb)
-    const s = run(fresh(), {
-      type: 'ADD_NODES',
-      types: ['pitchShift', 'chorus']
-    })
-    expect(s.nodes.n5.slot).toBe(3) // center
-    expect(s.nodes.n6.slot).toBe(0) // edge, первая
-  })
-
-  test('перестановка нод не меняет слоты', () => {
-    const before = fresh()
-    const after = run(before, {
-      type: 'MOVE_NODE',
-      nodeId: 'n4',
-      toColumn: 0,
-      toIndex: 0
-    })
-    Object.keys(before.nodes).forEach((id) => {
-      expect(after.nodes[id].slot).toBe(before.nodes[id].slot)
-    })
-  })
-})
-
 describe('Перетаскивание нод', () => {
   test('в другую колонку, над нодой', () => {
     const s = run(fresh(), {
