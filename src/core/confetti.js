@@ -8,7 +8,7 @@
 
 // Сколько бумажек на столе одновременно. Лишние — самые старые —
 // тают, чтобы страница не тормозила
-export const MAX_PIECES = 240
+export const MAX_PIECES = 110
 // Трение: скорость падает в e раз за 1 / FRICTION секунды
 export const FRICTION = 3.2
 // Остановилась — быстрее этого уже не считаем движением, px/с
@@ -16,9 +16,9 @@ export const REST_SPEED = 4
 // Отступ точки вспышки от краёв стола
 export const MARGIN = 28
 // Радиусы кружков, px: мелких больше, крупных меньше
-const SIZES = [2, 2.5, 3, 3.5, 4.5, 5.5]
+const SIZES = [4, 5, 6, 7, 9, 11]
 // Курсор: радиус влияния и сила толчка
-export const CURSOR_RADIUS = 36
+export const CURSOR_RADIUS = 44
 const CURSOR_FORCE = 1400
 // Порыв, сдувающий стол
 const GUST_SPEED = 900
