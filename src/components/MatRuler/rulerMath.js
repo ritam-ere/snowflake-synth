@@ -6,21 +6,26 @@
 // продолжает сетку поля вверх с тем же шагом. Снизу вверх: на нижней
 // линии поля — длинная засечка с «1», на следующей — короткая, дальше
 // снова длинная с «2» и так далее.
+//
+// Крупная сетка панели: горизонтали на линиях с цифрами и вертикали с
+// тем же шагом (две клетки) — того же цвета, что сетка поля.
 
 export const TICK = { short: 12, long: 30 }
 const LABEL_GAP = 4
 
 // width, height — размер панели; grid — где сетка поля в координатах
-// панели: top — верхний край первой линии, rows — сколько клеток до
-// нижней линии, cell и line — размер клетки и толщина линии
+// панели: top и left — верхний и левый край первой линии, rows —
+// сколько клеток до нижней линии, cell и line — размер клетки и
+// толщина линии
 export function rulerMarks(width, height, grid) {
   const ticks = []
   const numbers = []
+  const rowsY = []
   if (width <= 0 || height <= 0 || !grid) {
-    return { ticks, numbers, diagonals: [] }
+    return { ticks, numbers, diagonals: [], lines: { rows: [], columns: [] } }
   }
 
-  const { top, rows, cell, line } = grid
+  const { top, rows, cell, line, left = 0 } = grid
   // Середина линии: при толщине 2 px — целое число, линия чёткая
   const center = (k) => top + k * cell + line / 2
   const bottomY = center(rows)
@@ -40,6 +45,8 @@ export function rulerMarks(width, height, grid) {
       ticks.push({ x1: 0, x2: length, y, size })
       ticks.push({ x1: width - length, x2: width, y, size })
     }
+    // Крупная сетка — на линиях с цифрами; нижняя совпадает с рамкой
+    if (size === 'long' && y <= height - line) rowsY.push(y)
     if (size === 'long' && y - 7 <= height) {
       numbers.push({ value: j / 2 + 1, x: width - LABEL_GAP, y: y - 7 })
     }
@@ -71,5 +78,20 @@ export function rulerMarks(width, height, grid) {
     return { angle, x1: originX, y1: originY, x2, y2, label }
   })
 
-  return { ticks, numbers, diagonals }
+  // Вертикали крупной сетки — продолжение линий поля влево через
+  // одну, с тем же шагом, что и горизонтали (две клетки). left —
+  // левый край первой линии поля в координатах панели. Линии у самой
+  // рамки не рисуем — их заменяет рамка
+  const step = cell * 2
+  const columns = []
+  const start = left + line / 2
+  for (
+    let x = start - Math.ceil((start - line) / step) * step;
+    x <= width - line;
+    x += step
+  ) {
+    if (x >= line) columns.push(x)
+  }
+
+  return { ticks, numbers, diagonals, lines: { rows: rowsY, columns } }
 }

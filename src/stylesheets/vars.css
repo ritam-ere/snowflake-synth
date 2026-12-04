@@ -40,18 +40,25 @@
   /* Сэмплер: плашка и звёздочка — из макета; цвета звёздочки на ударе
      (ножницы, бумага, бокал) в макете не заданы */
   --sampler-fill: #081f2a;
-  --sampler-fill-hover: #0c2a38;
-  --sampler-fill-active: #113548;
+  --sampler-fill-hover: #04131a; /* при наведении темнее */
+  --sampler-fill-active: #020c11;
   --sampler-star: #fa6ada;
   --sampler-scissors: #ffd23f;
   --sampler-paper: #ffffff;
   --sampler-glass: #4fe3ff;
+
+  /* Конфетти на столе слева (6.1) — в цветах голосов. Тень — копия
+     кружка со сдвигом вниз-вправо цвета стола: на пустом столе её не
+     видно, на соседних кружках она вырезает полумесяц. Цвет стола —
+     --background и 2% белого панели */
+  --confetti-shadow: #05333a;
 
   /* Белый с прозрачностью */
   --white-2: rgba(255, 255, 255, 0.02);
   --white-4: rgba(255, 255, 255, 0.04);
   --white-10: rgba(255, 255, 255, 0.1);
   --white-20: rgba(255, 255, 255, 0.2);
+  --white-40: rgba(255, 255, 255, 0.4);
   --white-60: rgba(255, 255, 255, 0.6);
   --white-80: rgba(255, 255, 255, 0.8);
   --white-100: #ffffff;
@@ -81,7 +88,7 @@
   --radius-card: 18px;
   --radius-small: 2px;
   --radius-dot: 100px;
-  --border: 1px solid var(--white-10);
+  --border: 2px solid var(--white-10); /* как линии коврика */
 
   /* Раскладка */
   --screen-padding: 12px;

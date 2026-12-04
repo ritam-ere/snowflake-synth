@@ -16,6 +16,11 @@
   stroke-width: var(--mat-line-width, 2px);
 }
 
+.MatRuler-grid line {
+  stroke: var(--mat-line);
+  stroke-width: var(--mat-line-width, 2px);
+}
+
 .MatRuler-number {
   fill: var(--mat-mark);
 }
