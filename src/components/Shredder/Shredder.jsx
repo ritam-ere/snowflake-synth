@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
 
-import { onShred, stripPlan } from './shredder.js'
+import { onShred, tearPlan } from './shredder.js'
 
 // Слой шредера (задача 5.7): поверх поля, не ловит мышь. Для каждой
-// удалённой карточки — её снимок на прежнем месте. У нижнего края
-// карточки появляется щель, карточка уходит в неё, а из-под щели
-// выходят полоски, расходятся и падают.
+// удалённой карточки — её снимок на прежнем месте. Снимок сразу рвётся
+// на 3–4 полоски с зубчатыми краями, они разлетаются и исчезают.
+// Каждая полоска — полная копия карточки, обрезанная clip-path.
 
 // Вставляет готовый DOM-снимок карточки в обёртку
 function Card({ card }) {
@@ -23,7 +23,7 @@ function Card({ card }) {
 
 function Piece({ piece }) {
   const { rect, card, delay } = piece
-  const strips = stripPlan(rect.width)
+  const strips = tearPlan(rect.width, rect.height)
 
   return (
     <div
@@ -33,42 +33,26 @@ function Piece({ piece }) {
         top: rect.top,
         width: rect.width,
         height: rect.height,
-        // Полоски раньше ушедшей карточки падают поверх тех, что ждут
+        // Полоски раньше удалённой карточки летят поверх тех, что ждут
         zIndex: 10000 - delay,
-        '--w': `${rect.width}px`,
-        '--h': `${rect.height}px`,
         '--delay': `${delay}ms`
       }}
     >
-      {/* Над щелью: карточка целиком, уезжает вниз */}
-      <div className="Shredder-top">
-        <div className="Shredder-feed">
+      {strips.map((strip, i) => (
+        <div
+          key={i}
+          className="Shredder-strip"
+          style={{
+            clipPath: strip.polygon,
+            transformOrigin: `${strip.origin}px 50%`,
+            '--drift': `${strip.drift}px`,
+            '--fall': `${strip.fall}px`,
+            '--turn': `${strip.turn}deg`
+          }}
+        >
           <Card card={card} />
         </div>
-      </div>
-
-      {/* Под щелью: полоски — ломтики той же карточки */}
-      <div className="Shredder-bottom">
-        {strips.map((strip, i) => (
-          <div
-            key={i}
-            className="Shredder-strip"
-            style={{
-              left: strip.left,
-              width: strip.width + 0.5,
-              '--drift': `${strip.drift}px`,
-              '--turn': `${strip.turn}deg`,
-              '--fall': `${i % 3}`
-            }}
-          >
-            <div className="Shredder-feed" style={{ left: -strip.left }}>
-              <Card card={card} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="Shredder-mouth" />
+      ))}
     </div>
   )
 }
