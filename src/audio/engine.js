@@ -117,7 +117,8 @@ export function createEngine() {
     sampler = createSampler({
       output: bus,
       getTempo: () => tempo ?? TEMPO.default,
-      onHit: (id) => hitListeners.forEach((listener) => listener(id))
+      onHit: (id, first) =>
+        hitListeners.forEach((listener) => listener(id, first))
     })
     // Сэмплер не должен ломать запуск мелодии: без него просто нет ударов
     const samplerLoaded = sampler.load().catch((error) => {
@@ -417,7 +418,8 @@ export function createEngine() {
     sampler?.tap()
   }
 
-  // Слушатель получает id звука в момент удара
+  // Слушатель получает id звука в момент удара и first — удар по
+  // нажатию (а не повтор при удержании)
   function onSamplerHit(listener) {
     hitListeners.add(listener)
     return () => hitListeners.delete(listener)
