@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react'
 
-import { onSpill, subscribe } from './deposits.js'
+import { subscribe } from './deposits.js'
 
-// Слой осевшего конфетти (задача 6.2) внутри панели: карточки эффекта
-// или плашки голоса. Лежит под ручками (z-index −1 внутри панели с
-// isolation) и не перехватывает указатель.
+// Слой осевшего конфетти (задача 6.2) внутри поверхности: плашки голоса
+// (поверх названия) или поля эффектов (на коврике, под карточками).
+// Указатель не перехватывает.
 //
-// target — ключ панели (node:n1, voice:lead), voice — голос плашки: на
-// неё не падают кружки того же голоса.
+// target — ключ поверхности (voice:lead, field); voice — голос плашки:
+// на неё не падают кружки того же голоса; max — предел кружков; avoid —
+// селектор того, мимо чего кружки ложатся (карточки, кнопки).
 
 function Piece({ piece, style }) {
   const classes = ['Deposit', `is-${piece.voice}`]
@@ -27,7 +28,7 @@ function Piece({ piece, style }) {
   )
 }
 
-export default function Deposits({ target, voice }) {
+export default function Deposits({ target, voice, max, avoid }) {
   const [pieces, setPieces] = useState([])
   useEffect(() => subscribe(target, setPieces), [target])
 
@@ -36,6 +37,8 @@ export default function Deposits({ target, voice }) {
       className="Deposits"
       data-deposit={target}
       data-deposit-voice={voice}
+      data-deposit-max={max}
+      data-deposit-avoid={avoid}
       aria-hidden="true"
     >
       {pieces.map((piece) => (
@@ -45,30 +48,6 @@ export default function Deposits({ target, voice }) {
           style={{
             left: `calc(${piece.fx * 100}% - ${piece.r}px)`,
             top: `calc(${piece.fy * 100}% - ${piece.r}px)`
-          }}
-        />
-      ))}
-    </div>
-  )
-}
-
-// Ссыпающиеся кружки: поверх всего, падают и тают (одна копия в App)
-export function DepositSpill() {
-  const [pieces, setPieces] = useState([])
-  useEffect(() => onSpill(setPieces), [])
-
-  if (pieces.length === 0) return null
-  return (
-    <div className="DepositSpill" aria-hidden="true">
-      {pieces.map((piece) => (
-        <Piece
-          key={piece.id}
-          piece={piece}
-          style={{
-            left: piece.left - piece.r,
-            top: piece.top - piece.r,
-            '--dx': `${piece.dx}px`,
-            '--dy': `${piece.dy}px`
           }}
         />
       ))}

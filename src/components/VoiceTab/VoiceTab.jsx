@@ -38,8 +38,6 @@ export default function VoiceTab({
 
   return (
     <section className={classes.join(' ')} aria-label={id} data-voice-tab={id}>
-      {/* Осевшее конфетти (6.2): под названием и ручками */}
-      <Deposits target={`voice:${id}`} voice={id} />
       {/* Верхняя зона: в закрытой плашке — название и клик «открыть»,
           в открытой — подложка под контролами, клик по пустому месту закрывает */}
       <button
@@ -106,6 +104,8 @@ export default function VoiceTab({
           </span>
         </span>
       </div>
+      {/* Осевшее конфетти (6.2): лежит поверх, клики не ловит */}
+      <Deposits target={`voice:${id}`} voice={id} />
     </section>
   )
 }

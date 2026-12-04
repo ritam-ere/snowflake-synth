@@ -3,7 +3,6 @@ import React from 'react'
 import { chainsTo, voicesThrough } from '../../core/chains.js'
 import { EFFECTS } from '../../core/effects.js'
 import { voicesOfNode } from '../../core/state.js'
-import Deposits from '../Deposits/Deposits.jsx'
 import Dot from '../Dot/Dot.jsx'
 import FxControls from './FxControls.jsx'
 import { cutRadii } from './cutShape.js'
@@ -154,8 +153,6 @@ export default function Fx({
       )}
 
       <FxControls node={node} inert={editing} handleChange={handleChange} />
-      {/* Осевшее конфетти (6.2): под ручками, клики не ловит */}
-      <Deposits target={`node:${nodeId}`} />
     </article>
   )
 }

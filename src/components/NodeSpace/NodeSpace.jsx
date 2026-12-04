@@ -9,6 +9,7 @@ import {
 import AddFx from '../AddFx/AddFx.jsx'
 import AddFxPopover from '../AddFxPopover/AddFxPopover.jsx'
 import Button from '../Button/Button.jsx'
+import Deposits from '../Deposits/Deposits.jsx'
 import Fx from '../Fx/Fx.jsx'
 import { shred } from '../Shredder/shredder.js'
 import Tempo from '../Tempo/Tempo.jsx'
@@ -23,6 +24,10 @@ import useNodeDrag from './useNodeDrag.js'
 // Surprise Me (или R) — новые ручки, связи и голоса; ручки доезжают до
 // новых значений плавно (задачи 4.1–4.2, App/useSurprise.js).
 // Слева внизу — контрол темпа (Tempo)
+
+// Мимо чего ложится осевшее конфетти на поле
+const FIELD_AVOID = '.Fx, .AddFx, .NodeSpace-buttons > *, .Tempo'
+
 export default function NodeSpace({
   state,
   drag,
@@ -44,6 +49,8 @@ export default function NodeSpace({
 
   return (
     <section className="NodeSpace" aria-label="Effects">
+      {/* Осевшее конфетти (6.2): на коврике, мимо карточек и кнопок */}
+      <Deposits target="field" max={4} avoid={FIELD_AVOID} />
       <div className="NodeSpace-columns" ref={columnsRef}>
         {columns.map((column, i) => (
           <div className="NodeSpace-column" key={i}>

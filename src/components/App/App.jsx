@@ -5,7 +5,6 @@ import { createEngine } from '../../audio/engine.js'
 import { voicesThrough } from '../../core/chains.js'
 import { createInitialState, reducer } from '../../core/state.js'
 import { VOICE_IDS } from '../../core/voices.js'
-import { DepositSpill } from '../Deposits/Deposits.jsx'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
 import useLinkDrag from '../LinkLayer/useLinkDrag.js'
 import NodeSpace from '../NodeSpace/NodeSpace.jsx'
@@ -293,7 +292,6 @@ export default function App() {
         tempo={state.tempo}
       />
       <Shredder />
-      <DepositSpill />
       <StartOverlay status={audio} handleStart={startAudio} />
     </main>
   )

@@ -4,8 +4,7 @@ import {
   DEPOSIT_CHANCE,
   MAX_PER_TARGET,
   pickSpot,
-  pickTarget,
-  spillPath
+  pickTarget
 } from './deposits.js'
 
 function seeded(seed = 1) {
@@ -16,17 +15,22 @@ function seeded(seed = 1) {
   }
 }
 
-test('на панели не больше шести кружков', () => {
+test('на плашке не больше шести кружков', () => {
   expect(MAX_PER_TARGET).toBe(6)
   const targets = [
-    { key: 'node:n1', count: 6 },
-    { key: 'node:n2', count: 2 }
+    { key: 'voice:bass', voice: 'bass', count: 6 },
+    { key: 'voice:extra', voice: 'extra', count: 2 }
   ]
   const rand = seeded(4)
   for (let i = 0; i < 50; i++) {
-    expect(pickTarget(targets, 'lead', rand)).toBe('node:n2')
+    expect(pickTarget(targets, 'lead', rand)).toBe('voice:extra')
   }
-  expect(pickTarget([{ key: 'node:n1', count: 6 }], 'lead')).toBe(null)
+})
+
+test('у поля свой предел', () => {
+  const targets = [{ key: 'field', count: 4, max: 4 }]
+  expect(pickTarget(targets, 'lead')).toBe(null)
+  expect(pickTarget([{ key: 'field', count: 3, max: 4 }], 'lead')).toBe('field')
 })
 
 test('на плашку голоса не падает кружок того же голоса', () => {
@@ -40,7 +44,7 @@ test('на плашку голоса не падает кружок того ж�
   }
 })
 
-test('кружок ложится внутри панели, не у краёв', () => {
+test('кружок ложится внутри поверхности, не у краёв', () => {
   const rand = seeded(2)
   for (let i = 0; i < 200; i++) {
     const { x, y, r } = pickSpot(240, 112, [], rand)
@@ -64,16 +68,22 @@ test('кружок по возможности не ложится на сосе
   )
 })
 
+test('на поле кружок ложится мимо карточек', () => {
+  const rand = seeded(5)
+  // Карточка занимает левую половину поля
+  const card = { left: 0, top: 0, right: 500, bottom: 600 }
+  for (let i = 0; i < 100; i++) {
+    const spot = pickSpot(1000, 600, [], rand, [card])
+    expect(spot.x - spot.r).toBeGreaterThan(500)
+  }
+})
+
+test('если места нет — кружок не падает', () => {
+  const all = { left: 0, top: 0, right: 300, bottom: 300 }
+  expect(pickSpot(300, 300, [], seeded(1), [all])).toBe(null)
+})
+
 test('оседает редко: примерно одна нота из пятнадцати', () => {
   expect(DEPOSIT_CHANCE).toBeGreaterThan(0.03)
   expect(DEPOSIT_CHANCE).toBeLessThan(0.1)
-})
-
-test('ссыпаясь, кружок падает вниз', () => {
-  const rand = seeded(3)
-  for (let i = 0; i < 20; i++) {
-    const { dx, dy } = spillPath(rand)
-    expect(dy).toBeGreaterThan(0)
-    expect(Math.abs(dx)).toBeLessThanOrEqual(20)
-  }
 })
