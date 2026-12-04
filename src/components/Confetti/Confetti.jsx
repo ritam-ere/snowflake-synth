@@ -13,7 +13,9 @@ import {
   restPoint,
   step
 } from '../../core/confetti.js'
+import { DEPOSIT_CHANCE } from '../../core/deposits.js'
 import { VOICE_IDS } from '../../core/voices.js'
+import { drop } from '../Deposits/deposits.js'
 
 // Конфетти на столе слева (задача 6.1). Нота голоса — вспышка плоских
 // кружков в цветах этого голоса, у каждого тень-полумесяц; они
@@ -97,6 +99,8 @@ export default function Confetti({ engine }) {
         }
       })
       pieces.push(...born)
+      // Иногда кружок со стола оседает на карточку или плашку (6.2)
+      if (Math.random() < DEPOSIT_CHANCE) drop(note.voice)
 
       // Переполнение: старые кружки тают
       let extra = overflow(pieces.filter((p) => !p.fading).length)

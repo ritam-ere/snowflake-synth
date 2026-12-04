@@ -1,0 +1,96 @@
+/* Осевшее конфетти (задача 6.2). Панель-хозяйка задаёт --deposit-shadow
+   — цвет своей заливки: тень-полумесяц, как у конфетти на столе, видна
+   только на соседних кружках */
+
+.Deposits {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Под ручками, но над заливкой панели: у панели свой слой наложения */
+.Fx,
+.VoiceTab {
+  isolation: isolate;
+}
+
+.Fx {
+  --deposit-shadow: var(--card);
+}
+
+.VoiceTab {
+  --deposit-shadow: var(--voice-plate);
+}
+
+.Deposit {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: calc(var(--r) * 0.22) calc(var(--r) * 0.3) 0 0
+    var(--deposit-shadow, transparent);
+  animation: deposit-land 320ms ease-out both;
+}
+
+.Deposit.is-lead {
+  background: var(--voice-lead);
+}
+
+.Deposit.is-bass {
+  background: var(--voice-bass);
+}
+
+.Deposit.is-extra {
+  background: var(--voice-extra);
+}
+
+/* Кружок шлёпается сверху: чуть больше и прозрачный → на место */
+@keyframes deposit-land {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Surprise Me сдувает: вверх, мельче, тает */
+.Deposit.is-blowing {
+  animation: deposit-blow 650ms var(--delay, 0ms) ease-in both;
+}
+
+@keyframes deposit-blow {
+  to {
+    opacity: 0;
+    transform: translate(10px, -48px) scale(0.6);
+  }
+}
+
+/* Ссыпаются с перетаскиваемой карточки: поверх всего, падают и тают */
+.DepositSpill {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+
+.DepositSpill .Deposit {
+  --deposit-shadow: transparent;
+  animation: deposit-spill 700ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+@keyframes deposit-spill {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Deposit {
+    animation: none;
+  }
+}

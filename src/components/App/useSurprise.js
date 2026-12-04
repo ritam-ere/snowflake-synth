@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import { barMs, glideTracks, glideValue, trackKey } from '../../core/glide.js'
 import { reducer } from '../../core/state.js'
+import { blowAll } from '../Deposits/deposits.js'
 
 // Surprise Me с плавным ходом ручек (задачи 4.1 и 4.2).
 //
@@ -45,6 +46,8 @@ export default function useSurprise(dispatch, latest) {
   }
 
   function surprise() {
+    // Осевшее конфетти сдувает (6.2)
+    blowAll()
     const before = latest.current
     const seed = newSeed()
     const after = reducer(before, { type: 'SURPRISE', seed })

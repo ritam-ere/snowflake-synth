@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { spill } from '../Deposits/deposits.js'
 import { dropTarget } from './dropTarget.js'
 
 // Перетаскивание ноды за бейдж (задача 5.2).
@@ -68,10 +69,14 @@ export default function useNodeDrag(state, dispatch, containerRef) {
     const rect = card.getBoundingClientRect()
     s.offset = { x: s.startX - rect.left, y: s.startY - rect.top }
 
+    // Осевшее конфетти ссыпается с карточки (6.2) — у призрака его нет
+    spill(`node:${s.nodeId}`)
+
     // Призрак: копия карточки поверх всего, указатель не перехватывает
     const ghost = card.cloneNode(true)
     ghost.classList.add('Fx-ghost')
     ghost.removeAttribute('data-node-id')
+    ghost.querySelectorAll('.Deposits').forEach((layer) => layer.remove())
     ghost.style.width = `${rect.width}px`
     ghost.style.height = `${rect.height}px`
     document.body.appendChild(ghost)

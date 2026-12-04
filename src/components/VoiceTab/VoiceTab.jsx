@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { INSTRUMENT_LABELS, VOICES } from '../../core/voices.js'
+import Deposits from '../Deposits/Deposits.jsx'
 import Dot from '../Dot/Dot.jsx'
 import Dropdown from '../Dropdown/Dropdown.jsx'
 import Knob from '../Knob/Knob.jsx'
@@ -37,6 +38,8 @@ export default function VoiceTab({
 
   return (
     <section className={classes.join(' ')} aria-label={id} data-voice-tab={id}>
+      {/* Осевшее конфетти (6.2): под названием и ручками */}
+      <Deposits target={`voice:${id}`} voice={id} />
       {/* Верхняя зона: в закрытой плашке — название и клик «открыть»,
           в открытой — подложка под контролами, клик по пустому месту закрывает */}
       <button
