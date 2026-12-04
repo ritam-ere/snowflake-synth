@@ -59,7 +59,8 @@ export function createSampler({ output, getTempo, onHit }) {
     return noteSeconds('8n', getTempo())
   }
 
-  function hit(time) {
+  // first — удар по нажатию, а не повтор при удержании
+  function hit(time, first = false) {
     const id = nextSound(last)
     last = id
     const sound = SAMPLER_SOUNDS[id]
@@ -73,7 +74,7 @@ export function createSampler({ output, getTempo, onHit }) {
     }
     source.start(time, sound.offset)
     // Знак на плашке — ровно в момент удара
-    Tone.getDraw().schedule(() => onHit?.(id), time)
+    Tone.getDraw().schedule(() => onHit?.(id, first), time)
   }
 
   function pump() {
@@ -92,7 +93,7 @@ export function createSampler({ output, getTempo, onHit }) {
     if (holders.size > 1) return
 
     const now = Tone.immediate()
-    hit(now)
+    hit(now, true)
     nextTime = now + step()
     clearInterval(timer)
     timer = setInterval(pump, PUMP_MS)
@@ -115,7 +116,7 @@ export function createSampler({ output, getTempo, onHit }) {
   // Один удар без повтора (клавиатура на кнопке плашки)
   function tap() {
     if (!loaded) return
-    hit(Tone.immediate())
+    hit(Tone.immediate(), true)
   }
 
   return { load, press, release, tap }

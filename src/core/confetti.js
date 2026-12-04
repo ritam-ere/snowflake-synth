@@ -1,7 +1,8 @@
 // Конфетти на столе (задача 6.1): вид сверху. Каждая нота — вспышка из
 // 3–6 плоских кружков в случайной точке стола. Кружки разлетаются,
 // скользят, тормозят трением и останавливаются. Курсор их расталкивает.
-// В начале каждого круга мелодии стол сдувает.
+// В начале каждого круга мелодии стол сдувает. Ножницы сэмплера
+// разрезают лежащие кружки пополам (задача 6.3).
 //
 // Чистые функции без DOM — их проверяют тесты; рисует
 // components/Confetti.
@@ -78,6 +79,12 @@ export function step(piece, dt, width, height) {
   piece.vy *= keep
   piece.x += piece.vx * dt
   piece.y += piece.vy * dt
+  // Половинка после разреза поворачивается и тоже тормозит
+  if (piece.spin) {
+    piece.spin *= keep
+    piece.angle += piece.spin * dt
+    if (Math.abs(piece.spin) < 0.05) piece.spin = 0
+  }
 
   if (!piece.gust) {
     const r = piece.r
@@ -151,4 +158,75 @@ export function overflow(count) {
 export function loopIndex(beats, loopBeats) {
   if (beats === null || !loopBeats) return null
   return Math.floor(beats / loopBeats + 1e-6)
+}
+
+// ---------- Ножницы (задача 6.3) ----------
+// Удар ножниц проводит через стол прямой разрез. Он идёт от одного края
+// к другому за CUT_SWEEP секунд; кружок, до которого дошёл разрез,
+// распадается на две половинки, они разъезжаются от линии.
+
+export const CUT_SWEEP = 0.22
+// Скорость, с которой половинки разъезжаются, px/с
+const CUT_SPEED = 70
+// Поворот половинок, рад/с
+const CUT_SPIN = 2.2
+
+// Линия разреза: через случайную точку в середине стола, под случайным
+// углом, длиной во всю диагональ — выходит за края с обеих сторон.
+// Возвращает { x, y, angle, length }: (x, y) — середина
+export function cutLine(width, height, rand = Math.random) {
+  return {
+    x: width * (0.25 + rand() * 0.5),
+    y: height * (0.25 + rand() * 0.5),
+    angle: rand() * Math.PI,
+    length: Math.hypot(width, height) * 2
+  }
+}
+
+// Концы линии разреза
+export function cutEnds(line) {
+  const dx = (Math.cos(line.angle) * line.length) / 2
+  const dy = (Math.sin(line.angle) * line.length) / 2
+  return {
+    x1: line.x - dx,
+    y1: line.y - dy,
+    x2: line.x + dx,
+    y2: line.y + dy
+  }
+}
+
+// Задевает ли разрез кружок. Возвращает долю пути разреза (0 — начало,
+// 1 — конец), на которой он дойдёт до кружка, или null. Половинки
+// второй раз не режутся
+export function cutAt(piece, line) {
+  if (piece.half !== undefined || piece.gust) return null
+  const cos = Math.cos(line.angle)
+  const sin = Math.sin(line.angle)
+  const dx = piece.x - line.x
+  const dy = piece.y - line.y
+  // Расстояние от центра кружка до линии
+  if (Math.abs(-sin * dx + cos * dy) >= piece.r) return null
+  return (dx * cos + dy * sin) / line.length + 0.5
+}
+
+// Две половинки разрезанного кружка: плоской стороной к линии, каждая
+// со своей стороны. Полукруг — дуга от angle до angle + π
+export function split(piece, line, rand = Math.random) {
+  const nx = -Math.sin(line.angle)
+  const ny = Math.cos(line.angle)
+  return [1, -1].map((side) => {
+    const speed = CUT_SPEED * (0.7 + rand() * 0.6)
+    return {
+      ...piece,
+      half: true,
+      // Полукруг со стороны +n — от угла линии, со стороны −n — от
+      // противоположного
+      angle: line.angle + (side === 1 ? 0 : Math.PI),
+      spin: side * CUT_SPIN * (0.5 + rand()),
+      x: piece.x + nx * side,
+      y: piece.y + ny * side,
+      vx: piece.vx + nx * side * speed,
+      vy: piece.vy + ny * side * speed
+    }
+  })
 }

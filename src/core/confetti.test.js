@@ -8,12 +8,16 @@ import {
   burst,
   burstPoint,
   burstSize,
+  cutAt,
+  cutEnds,
+  cutLine,
   gustDelay,
   isGone,
   loopIndex,
   overflow,
   push,
   restPoint,
+  split,
   step
 } from './confetti.js'
 
@@ -117,4 +121,55 @@ test('номер круга мелодии меняется на границе 
 test('путь при трении — скорость, делённая на трение', () => {
   const piece = { x: 0, y: 0, vx: FRICTION * 50, vy: 0 }
   expect(restPoint(piece).x).toBeCloseTo(50)
+})
+
+test('разрез проходит через весь стол', () => {
+  const rand = seeded(11)
+  for (let i = 0; i < 50; i++) {
+    const line = cutLine(300, 800, rand)
+    const { x1, y1, x2, y2 } = cutEnds(line)
+    // Оба конца — за пределами стола
+    const outside = (x, y) => x < 0 || x > 300 || y < 0 || y > 800
+    expect(outside(x1, y1)).toBe(true)
+    expect(outside(x2, y2)).toBe(true)
+  }
+})
+
+test('разрез задевает кружки на линии и не трогает остальные', () => {
+  const line = { x: 100, y: 100, angle: 0, length: 400 }
+  const on = { x: 150, y: 103, r: 5, vx: 0, vy: 0 }
+  const off = { x: 150, y: 110, r: 5, vx: 0, vy: 0 }
+  expect(cutAt(on, line)).toBeCloseTo(0.625)
+  expect(cutAt(off, line)).toBe(null)
+  // Ближе к началу разреза — задевает раньше
+  expect(cutAt({ ...on, x: 0 }, line)).toBeLessThan(cutAt(on, line))
+})
+
+test('кружок распадается на две половинки, они разъезжаются от линии', () => {
+  const line = { x: 0, y: 0, angle: 0, length: 400 }
+  const piece = { x: 50, y: 0, r: 6, vx: 0, vy: 0, shade: 1, voice: 'lead' }
+  const halves = split(piece, line, seeded(3))
+  expect(halves.length).toBe(2)
+  const [a, b] = halves
+  expect(a.half && b.half).toBe(true)
+  expect(Math.sign(a.vy)).toBe(-Math.sign(b.vy))
+  expect(Math.abs(a.angle - b.angle)).toBeCloseTo(Math.PI)
+  expect(a.r).toBe(6)
+  expect(a.voice).toBe('lead')
+  // Половинку второй раз не режут
+  expect(cutAt(a, line)).toBe(null)
+})
+
+test('половинка поворачивается и останавливается', () => {
+  const [half] = split(
+    { x: 150, y: 400, r: 6, vx: 0, vy: 0 },
+    { x: 150, y: 400, angle: 0, length: 400 },
+    seeded(4)
+  )
+  const start = half.angle
+  for (let i = 0; i < 300; i++) step(half, 1 / 60, 300, 800)
+  expect(half.angle).not.toBe(start)
+  expect(half.spin).toBe(0)
+  expect(half.vx).toBe(0)
+  expect(half.vy).toBe(0)
 })
