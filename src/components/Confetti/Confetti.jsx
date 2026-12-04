@@ -13,10 +13,11 @@ import {
   restPoint,
   step
 } from '../../core/confetti.js'
+import { VOICE_IDS } from '../../core/voices.js'
 
 // Конфетти на столе слева (задача 6.1). Нота голоса — вспышка плоских
-// кружков из общей палитры, у каждого тень-полумесяц; они скользят и останавливаются, курсор их
-// расталкивает, в начале круга мелодии стол сдувает. Физика —
+// кружков в цветах этого голоса, у каждого тень-полумесяц; они
+// скользят и останавливаются, курсор их расталкивает, в начале круга мелодии стол сдувает. Физика —
 // core/confetti.js, здесь только кадры и рисование.
 //
 // При «уменьшить движение» кружки не летят: появляются сразу на месте
@@ -32,15 +33,29 @@ const FADE = 0.6
 const SHADOW_X = 0.22
 const SHADOW_Y = 0.3
 
-// Палитра и цвет тени из переменных CSS (stylesheets/vars.css)
+// Оттенки голоса и цвет тени из переменных CSS (stylesheets/vars.css).
+// Слишком тёмные оттенки (плашка bass) на тёмном столе не видны — их
+// пропускаем
 function readColors(element) {
   const style = getComputedStyle(element)
   const read = (name) => style.getPropertyValue(name).trim()
-  const palette = []
-  for (let i = 1; read(`--confetti-${i}`); i++) {
-    palette.push(read(`--confetti-${i}`))
-  }
-  return { palette, shadow: read('--confetti-shadow') }
+  const shades = {}
+  VOICE_IDS.forEach((voice) => {
+    const colors = ['', '-plate', '-ink']
+      .map((suffix) => read(`--voice-${voice}${suffix}`))
+      .filter((value) => value && brightness(value) > 0.25)
+    shades[voice] = [...new Set(colors)]
+  })
+  return { shades, shadow: read('--confetti-shadow') }
+}
+
+function brightness(hex) {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16)
+  if (Number.isNaN(n)) return 1
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
 }
 
 export default function Confetti({ engine }) {
@@ -50,7 +65,7 @@ export default function Confetti({ engine }) {
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const { palette, shadow } = readColors(canvas)
+    const { shades, shadow } = readColors(canvas)
     let pieces = []
     let width = 0
     let height = 0
@@ -69,10 +84,12 @@ export default function Confetti({ engine }) {
     }
 
     function launch(note) {
-      if (palette.length === 0 || width === 0) return
+      const colors = shades[note.voice]
+      if (!colors?.length || width === 0) return
       const { x, y } = burstPoint(width, height)
-      const born = burst(x, y, burstSize(note.velocity), palette.length)
+      const born = burst(x, y, burstSize(note.velocity), colors.length)
       born.forEach((piece) => {
+        piece.voice = note.voice
         if (calm) {
           Object.assign(piece, restPoint(piece), { vx: 0, vy: 0 })
           piece.alpha = 0
@@ -156,7 +173,7 @@ export default function Confetti({ engine }) {
           Math.PI * 2
         )
         ctx.fill()
-        ctx.fillStyle = palette[piece.shade]
+        ctx.fillStyle = shades[piece.voice][piece.shade]
         ctx.beginPath()
         ctx.arc(piece.x, piece.y, piece.r, 0, Math.PI * 2)
         ctx.fill()
