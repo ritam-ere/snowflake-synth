@@ -1,0 +1,78 @@
+/* Осевшее конфетти (задача 6.2). Поверхность-хозяйка задаёт
+   --deposit-shadow — цвет своей заливки: тень-полумесяц, как у конфетти
+   на столе */
+
+.Deposits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* На плашке голоса кружки лежат поверх названия и ручек */
+.VoiceTab > .Deposits {
+  z-index: 1;
+  --deposit-shadow: var(--voice-plate);
+}
+
+/* На поле — на коврике, но под карточками и кнопками: у поля свой слой
+   наложения, слой кружков — на его дне */
+.NodeSpace {
+  isolation: isolate;
+}
+
+.NodeSpace > .Deposits {
+  z-index: -1;
+  --deposit-shadow: var(--background);
+}
+
+.Deposit {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: calc(var(--r) * 0.22) calc(var(--r) * 0.3) 0 0
+    var(--deposit-shadow, transparent);
+  animation: deposit-land 320ms ease-out both;
+}
+
+.Deposit.is-lead {
+  background: var(--voice-lead);
+}
+
+.Deposit.is-bass {
+  background: var(--voice-bass);
+}
+
+.Deposit.is-extra {
+  background: var(--voice-extra);
+}
+
+/* Кружок шлёпается сверху: чуть больше и прозрачный → на место */
+@keyframes deposit-land {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Surprise Me сдувает: вверх, мельче, тает */
+.Deposit.is-blowing {
+  animation: deposit-blow 650ms var(--delay, 0ms) ease-in both;
+}
+
+@keyframes deposit-blow {
+  to {
+    opacity: 0;
+    transform: translate(10px, -48px) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Deposit {
+    animation: none;
+  }
+}

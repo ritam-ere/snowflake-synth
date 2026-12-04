@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { INSTRUMENT_LABELS, VOICES } from '../../core/voices.js'
+import Deposits from '../Deposits/Deposits.jsx'
 import Dot from '../Dot/Dot.jsx'
 import Dropdown from '../Dropdown/Dropdown.jsx'
 import Knob from '../Knob/Knob.jsx'
@@ -103,6 +104,8 @@ export default function VoiceTab({
           </span>
         </span>
       </div>
+      {/* Осевшее конфетти (6.2): лежит поверх, клики не ловит */}
+      <Deposits target={`voice:${id}`} voice={id} />
     </section>
   )
 }
