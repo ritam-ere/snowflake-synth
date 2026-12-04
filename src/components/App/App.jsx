@@ -250,7 +250,6 @@ export default function App() {
   return (
     <main className="App" style={matStyle}>
       <SnowflakePanel
-        state={state}
         engine={engine.current}
         open={panelOpen}
         cell={cellSize}

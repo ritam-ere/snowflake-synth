@@ -51,6 +51,8 @@ export function createEngine() {
   const listeners = new Set()
   // Подписчики на ноты (снегопад в панели слева)
   const noteListeners = new Set()
+  // Длина круга мелодии в тиках — по ней конфетти знает начало круга
+  let loopTicks = null
   // Звучащие эффекты: ключ экземпляра → эффект
   const instances = new Map()
   // Провода графа (голос / эффект → эффект / выход): ключ → Gain
@@ -161,6 +163,7 @@ export function createEngine() {
       )
       part.loop = true
       part.loopEnd = `${loopLengthTicks(midi, transport.PPQ)}i`
+      loopTicks = loopLengthTicks(midi, transport.PPQ)
       part.start(0)
 
       voices[id] = {
@@ -386,6 +389,11 @@ export function createEngine() {
     return `${(Number(bar) % 4) + 1}:${Number(beat) + 1}`
   }
 
+  // Длина круга мелодии в долях (четвертях); null до загрузки
+  function loopBeats() {
+    return loopTicks ? loopTicks / Tone.getTransport().PPQ : null
+  }
+
   // Позиция в долях такта (четвертях) «сейчас», без упреждения
   // планировщика — по ней снегопад шагает в такт; null, если стоит
   function beats() {
@@ -431,6 +439,7 @@ export function createEngine() {
     isPlaying,
     position,
     beats,
+    loopBeats,
     level,
     samplerPress,
     samplerRelease,
