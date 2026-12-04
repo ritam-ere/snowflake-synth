@@ -85,8 +85,37 @@ describe('Разметка левой панели', () => {
     expect(rulerMarks(0, 0, GRID)).toEqual({
       ticks: [],
       numbers: [],
-      diagonals: []
+      diagonals: [],
+      lines: { rows: [], columns: [] }
     })
     expect(rulerMarks(324, 806, null).ticks).toEqual([])
+  })
+
+  test('крупная сетка: горизонтали на линиях с цифрами', () => {
+    const { lines, numbers } = rulerMarks(324, 806, GRID)
+    expect(lines.rows.length).toBeGreaterThan(5)
+    lines.rows.forEach((y) => {
+      expect(numbers.some((n) => n.y === y - 7)).toBe(true)
+    })
+  })
+
+  test('крупная сетка: на рамке панели линии нет', () => {
+    // Панель кончается ровно на нижней линии поля
+    const height = GRID.top + GRID.rows * GRID.cell
+    const { rows } = rulerMarks(324, height, GRID).lines
+    expect(Math.max(...rows)).toBeLessThan(height - GRID.line)
+  })
+
+  test('крупная сетка: вертикали продолжают сетку поля, шаг — две клетки', () => {
+    // Поле начинается на 12 px правее панели
+    const grid = { ...GRID, left: 336 }
+    const { columns } = rulerMarks(324, 806, grid).lines
+    expect(columns.length).toBeGreaterThan(3)
+    columns.forEach((x, i) => {
+      expect((grid.left + grid.line / 2 - x) % (grid.cell * 2)).toBeCloseTo(0)
+      expect(x).toBeGreaterThanOrEqual(grid.line)
+      expect(x).toBeLessThanOrEqual(324 - grid.line)
+      if (i > 0) expect(x - columns[i - 1]).toBe(grid.cell * 2)
+    })
   })
 })
