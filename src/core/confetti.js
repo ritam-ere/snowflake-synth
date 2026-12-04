@@ -39,7 +39,7 @@ export function burstPoint(width, height, rand = Math.random) {
 }
 
 // Вспышка: count кружков из точки (x, y) во все стороны. shades —
-// сколько оттенков у голоса, у каждого кружка свой
+// сколько цветов в палитре, у каждого кружка свой
 export function burst(x, y, count, shades = 1, rand = Math.random) {
   const turn = rand() * Math.PI * 2
   return Array.from({ length: count }, (_, i) => {
