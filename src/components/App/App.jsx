@@ -8,6 +8,8 @@ import { VOICE_IDS } from '../../core/voices.js'
 import LinkLayer from '../LinkLayer/LinkLayer.jsx'
 import useLinkDrag from '../LinkLayer/useLinkDrag.js'
 import NodeSpace from '../NodeSpace/NodeSpace.jsx'
+import Shredder from '../Shredder/Shredder.jsx'
+import { shred } from '../Shredder/shredder.js'
 import SamplerTab from '../SamplerTab/SamplerTab.jsx'
 import SnowflakePanel from '../SnowflakePanel/SnowflakePanel.jsx'
 import StartOverlay from '../StartOverlay/StartOverlay.jsx'
@@ -104,6 +106,9 @@ export default function App() {
   // Клавиши поля: R — Surprise Me; режим редактирования: F — войти / выйти, Esc — выйти,
   // Delete / Backspace — удалить выбранные ноды
   const editing = state.ui.editing
+  // Шредеру при удалении с клавиатуры нужны свежие колонки и выбор
+  const stateRef = useRef(state)
+  stateRef.current = state
   useEffect(() => {
     function handleEditKeys(event) {
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
@@ -125,6 +130,7 @@ export default function App() {
         (event.key === 'Delete' || event.key === 'Backspace')
       ) {
         event.preventDefault()
+        shred(stateRef.current.ui.selected, stateRef.current.layout.columns)
         dispatch({ type: 'DELETE_SELECTED' })
       }
     }
@@ -286,6 +292,7 @@ export default function App() {
         voice={state.ui.openVoice}
         tempo={state.tempo}
       />
+      <Shredder />
       <StartOverlay status={audio} handleStart={startAudio} />
     </main>
   )

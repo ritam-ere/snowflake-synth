@@ -1,0 +1,46 @@
+/* Шредер (задача 5.7). Время одной карточки — 650 мс (SHRED_MS в
+   shredder.js): карточка сразу рвётся на полоски, они разлетаются и
+   исчезают */
+
+.Shredder {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.Shredder-piece {
+  position: absolute;
+}
+
+.Shredder-strip {
+  position: absolute;
+  inset: 0;
+  animation: shredder-tear 650ms var(--delay) both;
+}
+
+/* Внутри снимка карточка не дрожит и не переливается */
+.Shredder-card > * {
+  transition: none;
+  animation: none;
+}
+
+/* Рывок: полоски сразу расходятся на пару пикселей, потом летят
+   каждая в свою сторону, поворачиваются и тают */
+@keyframes shredder-tear {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+  }
+  15% {
+    transform: translate(calc(var(--drift) * 0.2), 1px)
+      rotate(calc(var(--turn) * 0.3));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  100% {
+    transform: translate(var(--drift), var(--fall)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
