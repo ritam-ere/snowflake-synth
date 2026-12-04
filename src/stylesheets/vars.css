@@ -40,8 +40,8 @@
   /* Сэмплер: плашка и звёздочка — из макета; цвета звёздочки на ударе
      (ножницы, бумага, бокал) в макете не заданы */
   --sampler-fill: #081f2a;
-  --sampler-fill-hover: #0c2a38;
-  --sampler-fill-active: #113548;
+  --sampler-fill-hover: #04131a; /* при наведении темнее */
+  --sampler-fill-active: #020c11;
   --sampler-star: #fa6ada;
   --sampler-scissors: #ffd23f;
   --sampler-paper: #ffffff;
@@ -87,7 +87,7 @@
   --radius-card: 18px;
   --radius-small: 2px;
   --radius-dot: 100px;
-  --border: 1px solid var(--white-10);
+  --border: 2px solid var(--white-10); /* как линии коврика */
 
   /* Раскладка */
   --screen-padding: 12px;

@@ -13,11 +13,14 @@ export function tickX(bpm) {
   return (bpm - TEMPO.min) * TICK_PX
 }
 
-// Засечки шкалы: каждые 10 BPM — длинная, каждые 5 — средняя
+// Засечки шкалы: каждые 5 BPM (20 px), на десятках — длинные. Реже,
+// чем BPM, чтобы шкала не рябила; толщина — как у линий интерфейса
+export const TICK_EVERY = 5
+
 export function ticks() {
   const list = []
-  for (let bpm = TEMPO.min; bpm <= TEMPO.max; bpm++) {
-    const size = bpm % 10 === 0 ? 'long' : bpm % 5 === 0 ? 'mid' : 'short'
+  for (let bpm = TEMPO.min; bpm <= TEMPO.max; bpm += TICK_EVERY) {
+    const size = bpm % 10 === 0 ? 'long' : 'short'
     list.push({ bpm, x: tickX(bpm), size })
   }
   return list

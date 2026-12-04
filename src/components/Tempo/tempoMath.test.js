@@ -3,18 +3,18 @@ import { describe, expect, test } from 'bun:test'
 import { SCALE_W, TICK_PX, tempoFromDrag, tickX, ticks } from './tempoMath.js'
 
 describe('Шкала линейки темпа', () => {
-  test('засечка на каждый BPM от 60 до 140', () => {
+  test('засечка через каждые 5 BPM от 60 до 140', () => {
     const list = ticks()
-    expect(list).toHaveLength(81)
+    expect(list).toHaveLength(17)
     expect(list[0]).toEqual({ bpm: 60, x: 0, size: 'long' })
     expect(list.at(-1)).toEqual({ bpm: 140, x: SCALE_W, size: 'long' })
   })
 
-  test('длинные засечки на десятках, средние на пятёрках', () => {
-    const size = (bpm) => ticks().find((t) => t.bpm === bpm).size
+  test('длинные засечки на десятках, короткие на пятёрках', () => {
+    const size = (bpm) => ticks().find((t) => t.bpm === bpm)?.size
     expect(size(80)).toBe('long')
-    expect(size(85)).toBe('mid')
-    expect(size(81)).toBe('short')
+    expect(size(85)).toBe('short')
+    expect(size(81)).toBeUndefined()
   })
 
   test('80 BPM — на 80 px от начала шкалы', () => {

@@ -121,7 +121,7 @@
 
 .Tempo-tick {
   stroke: var(--white-20);
-  stroke-width: 1;
+  stroke-width: 2;
 }
 
 .Tempo-tick.is-long {

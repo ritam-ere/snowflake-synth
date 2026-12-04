@@ -6,10 +6,30 @@
   gap: 4px;
   width: 100%;
   height: 112px;
-  border: 2px dashed var(--white-10);
+  position: relative;
+  background: var(--white-4);
+  border: 0;
   border-radius: var(--radius-card);
   color: var(--white-20);
   cursor: pointer;
+}
+
+/* Рамка лежит на 1 px внутрь: середина 2-пиксельной линии — на краю
+   прямоугольника, линия целиком внутри карточки */
+.AddFx-frame {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.AddFx-frame rect {
+  fill: none;
+  stroke: var(--white-10);
+  stroke-width: 2;
+  stroke-dasharray: 14 10;
 }
 
 .AddFx:hover:not(:disabled),

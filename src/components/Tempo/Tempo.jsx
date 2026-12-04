@@ -213,7 +213,7 @@ export default function Tempo({ tempo, beats, handleChange, handleNudge }) {
                 x1={t.x}
                 x2={t.x}
                 y1={14}
-                y2={t.size === 'long' ? 4 : t.size === 'mid' ? 8 : 10}
+                y2={t.size === 'long' ? 5 : 9}
               />
             ))}
           </svg>
